@@ -1,0 +1,95 @@
+# Features
+
+Work on one feature at a time, in the order listed. New features discovered during a session
+go into Phase 2 (or into Phase 1 only if the goal can't be met without them).
+
+Status: `[ ]` todo · `[~]` in progress · `[x]` done
+
+## Phase 1 — the admin UI replaces Postman
+
+The goal: an admin logs in through gatekeeper and does everything the admin API offers
+(`../gatekeeper-be/INTEGRATION.md`, *Admin API*) from the browser, so gatekeeper's Phase 1
+("Admin UI") is done and the `postman` client can be retired.
+
+- [x] **Project setup:** Vite + React + TypeScript (strict) on Node 22.22+, dev server on port
+      `5174`; React Router (data mode); oxlint + Prettier; Vitest + React Testing Library; `config.ts`
+      reading `VITE_GATEKEEPER_URL` and `VITE_CLIENT_ID` (`.env.development` with the local
+      values); the folder layout from `CLAUDE.md`; one global CSS file; `README.md` (what it
+      is, run locally, tests, and an empty *Deploy* section); `.gitignore`. Scripts `dev`,
+      `build`, `preview`, `lint`, `test`.
+- [ ] **Register the admin UI in gatekeeper (local):** data through the admin API from Postman,
+      no code here: client `gatekeeper-admin` of the `gatekeeper` application (redirect
+      `http://localhost:5174/callback`, post-logout `http://localhost:5174/`, scopes
+      `openid profile email`). Needs from **gatekeeper-be**: `http://localhost:5174` added to
+      the local `gatekeeper.cors.allowed-origins` (a gatekeeper-be change, asked there). The
+      production registration goes to the README's *Deploy* section.
+- [ ] **Login and logout:** `oidc-client-ts` `UserManager` as in `CLAUDE.md` (tokens in memory,
+      silent renew with the refresh token, revoke on logout); `/callback` route returning to the
+      page the admin was on; every other route needs a logged-in user (sends to gatekeeper
+      otherwise); "not an admin" page when `roles` lacks `ADMIN`; renewal failure → logged out;
+      admin's name and logout in the header. Playwright check of login, reload and logout
+      against the local gatekeeper.
+- [ ] **API module and errors:** `fetch` wrapper (base URL, bearer token, `X-Request-Id`,
+      JSON, `ApiError` with status, `code`, `args`, field `errors`, `requestId`); `401` → one
+      silent renew and retry, then login; `403` → "not an admin"; translation files with
+      `t(key, args)` and a message for every error and field code in INTEGRATION.md; shared
+      pieces to show an error (with "Error id"), field errors next to inputs, and the
+      `409` "changed elsewhere, reloaded" message. Unit tests.
+- [ ] **Layout and navigation:** header (app name, admin's name, logout), navigation between
+      *Users* and *Applications*, a "waiting for access" count or link, a not-found page,
+      loading and empty states, a confirmation dialog for destructive actions. Simple and
+      usable on a laptop screen; no mobile layout needed.
+- [ ] **Users list:** paged table (`GET /users`): name, email, active, applications with
+      roles, "must change password"; filters `name`, `email`, `active`, and a *Waiting for
+      access* view (`hasAccess=false`, the default landing page); sorting and paging (`page`,
+      `size`, `sort`) kept in the URL, so a reload or a link keeps the view.
+- [ ] **User detail and access:** `GET /users/{id}`: details and audit fields (created,
+      updated, by whom); deactivate / reactivate (`PATCH /active`, with confirmation); the
+      grants: grant access to an application with roles (`POST /access`, application picked
+      from the open applications), change the roles (`PUT`), revoke (`DELETE`, with
+      confirmation). Handles `user.selfDeactivation`, `access.lastAdmin`, `access.exists` and
+      `conflict.version`. Roles are free text (1–20 names, 1–50 characters each).
+- [ ] **Password reset:** on the user detail, the admin types a temporary password (12–128
+      characters, with a confirmation field) and sends it (`PUT /users/{id}/password`); the
+      fields are cleared, the password is never shown again, and the page explains the user
+      must change it at the next login. Shows `passwordChangeRequired` on the user.
+- [ ] **Applications:** paged list (`GET /applications`, filters `name`, `active`), create
+      (code + name; code rules shown in the form and fixed after creation), rename (`PUT`, with
+      version), close / reopen (`PATCH /active`, with a warning that closing stops every client
+      of the app; `gatekeeper` can't be closed). Handles `application.codeTaken`,
+      `application.gatekeeperRequired`, `conflict.version`.
+- [ ] **Clients:** on the application page, its clients (`GET /applications/{code}/clients`);
+      register (client id, name, 1–5 redirect URIs, 0–5 post-logout URIs, scopes with `openid`
+      always on), edit (`PUT`: name, URIs, scopes), delete (`DELETE`, with a confirmation that
+      it's final and logs out that client's users). Handles `client.clientIdTaken`,
+      `client.invalidRedirectUri`, `client.invalidScope`, `application.inactive`. Warns before
+      deleting the client the admin UI itself uses.
+- [ ] **README and deployment guide:** complete *Deploy* section: production build
+      (`npm run build`, static files in `dist/`), the environment variables at build time, how
+      to serve it (any static host, with every route falling back to `index.html`), HTTPS, a
+      Content-Security-Policy, the production client registration in gatekeeper (redirect URIs)
+      and the origin to add to gatekeeper's `GATEKEEPER_CORS_ALLOWEDORIGINS`. Then retiring the
+      `postman` client is the owner's choice.
+
+## Phase 2 — extras
+
+Not needed for the goal; done after the admin UI is live, in any order the owner chooses.
+Several need a gatekeeper-be feature first.
+
+- [ ] **Create and edit users:** create a user with a temporary password, edit name and email
+      (needs gatekeeper-be's "Admin API — create and edit users").
+- [ ] **My account:** the admin's own name and password (needs gatekeeper-be's "Me"
+      endpoints).
+- [ ] **Audit log view:** who granted, revoked, deactivated, when (needs gatekeeper-be's "Audit
+      log").
+- [ ] **Second language:** a Spanish translation file next to the English one, and a language
+      picker (or the browser's language).
+- [ ] **Role suggestions:** suggest role names already used in an application when granting
+      access (still free text). Needs the roles in use from the API.
+
+## Not planned
+
+- A login, signup or "change password" form in this app: those pages are gatekeeper's own.
+- Mobile app (Capacitor): the admin UI is web only.
+- Keeping tokens in `localStorage` or `sessionStorage` to survive reloads: gatekeeper's session
+  already brings the admin back without the password.
