@@ -17,7 +17,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       values); the folder layout from `CLAUDE.md`; one global CSS file; `README.md` (what it
       is, run locally, tests, and an empty *Deploy* section); `.gitignore`. Scripts `dev`,
       `build`, `preview`, `lint`, `test`.
-- [ ] **Register the admin UI in gatekeeper (local):** data through the admin API from Postman,
+- [x] **Register the admin UI in gatekeeper (local):** data through the admin API from Postman,
       no code here: client `gatekeeper-admin` of the `gatekeeper` application (redirect
       `http://localhost:5174/callback`, post-logout `http://localhost:5174/`, scopes
       `openid profile email`). Needs from **gatekeeper-be**: `http://localhost:5174` added to
