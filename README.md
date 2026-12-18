@@ -48,3 +48,25 @@ npm run build          # type check and production build into dist/
 
 Every step and setting a deployment needs. Completed by the *README and deployment guide*
 feature; later features add to it here.
+
+### Register the admin UI in gatekeeper
+
+The admin UI is a public client of gatekeeper's own `gatekeeper` application. Each
+environment gets its own registration, made as data through the admin API (never by editing
+gatekeeper's config or SQL). Replace `<admin-host>` with the host the admin UI is served from.
+
+1. Register the client (as an admin, from Postman until this UI can do it):
+   `POST /api/v1/applications/gatekeeper/clients`
+   ```json
+   { "clientId": "gatekeeper-admin", "name": "Gatekeeper Admin",
+     "redirectUris": ["https://<admin-host>/callback"],
+     "postLogoutRedirectUris": ["https://<admin-host>/"],
+     "scopes": ["openid", "profile", "email"] }
+   ```
+   Build the UI with `VITE_CLIENT_ID` set to the same `clientId`.
+2. Add `https://<admin-host>` to gatekeeper's `GATEKEEPER_CORS_ALLOWEDORIGINS` (comma
+   separated), so the browser can call the token endpoint.
+
+Locally the same client is registered with `http://localhost:5174/callback` and
+`http://localhost:5174/`; `http://localhost:5174` is already in gatekeeper's local
+`gatekeeper.cors.allowed-origins`.
