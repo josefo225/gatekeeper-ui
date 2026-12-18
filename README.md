@@ -44,6 +44,25 @@ npm run test           # unit tests, Vitest (npm run test:watch while working)
 npm run build          # type check and production build into dist/
 ```
 
+### Browser checks (Playwright)
+
+The login flow in a real browser, against the locally running gatekeeper: log in on
+gatekeeper's page, reload (back without the password), log out (refresh token revoked, then
+gatekeeper asks for the login again). Playwright's own Chromium, with no profile and no access
+to any host but `localhost`. It starts `npm run dev` itself (or uses the one already running).
+
+It logs in with a local admin account, given only as environment variables (never written in a
+file):
+
+```powershell
+npx playwright install chromium   # once: Playwright's own Chromium
+$env:E2E_ADMIN_EMAIL = 'admin@example.com'; $env:E2E_ADMIN_PASSWORD = '...'
+npm run e2e
+```
+
+Failure screenshots go to `test-results/` (ignored by git). Traces are off: they would record
+the typed password.
+
 ## Deploy
 
 Every step and setting a deployment needs. Completed by the *README and deployment guide*

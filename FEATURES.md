@@ -23,7 +23,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       `openid profile email`). Needs from **gatekeeper-be**: `http://localhost:5174` added to
       the local `gatekeeper.cors.allowed-origins` (a gatekeeper-be change, asked there). The
       production registration goes to the README's *Deploy* section.
-- [ ] **Login and logout:** `oidc-client-ts` `UserManager` as in `CLAUDE.md` (tokens in memory,
+- [x] **Login and logout:** `oidc-client-ts` `UserManager` as in `CLAUDE.md` (tokens in memory,
       silent renew with the refresh token, revoke on logout); `/callback` route returning to the
       page the admin was on; every other route needs a logged-in user (sends to gatekeeper
       otherwise); "not an admin" page when `roles` lacks `ADMIN`; renewal failure → logged out;

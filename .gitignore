@@ -25,3 +25,7 @@ dist-ssr
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Playwright results (may show the test account on failure screenshots)
+test-results
+playwright-report
