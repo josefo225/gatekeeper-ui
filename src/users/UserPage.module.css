@@ -26,6 +26,11 @@ h2 {
   font-size: 1.25rem;
 }
 
+.inactiveTag {
+  font-weight: normal;
+  color: #59636e;
+}
+
 .code {
   font-weight: normal;
   color: #59636e;

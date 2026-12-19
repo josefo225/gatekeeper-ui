@@ -48,7 +48,7 @@ describe('AppLayout', () => {
     const waiting = navigation().getByRole('link', { name: 'Waiting for access (3)' })
     expect(waiting).toHaveAttribute('href', '/users?hasAccess=false')
     const [url] = fetchMock.mock.calls[0]
-    expect(String(url)).toBe('http://gatekeeper.test/api/v1/users?hasAccess=false&size=1')
+    expect(String(url)).toBe('http://gatekeeper.test/api/v1/users?hasAccess=false&active=true&size=1')
   })
 
   it('shows "loading" while the next page loads, keeping the current one', async () => {

@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import { backState } from '../components/backTo.ts'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
 import { currentSort, withParams } from './listParams.ts'
@@ -12,6 +13,7 @@ type UserTableProps = {
 }
 
 export function UserTable({ users, title }: UserTableProps) {
+  const location = useLocation()
   return (
     <table aria-label={title}>
       <thead>
@@ -28,7 +30,9 @@ export function UserTable({ users, title }: UserTableProps) {
         {users.map((user) => (
           <tr key={user.id}>
             <td>
-              <Link to={`/users/${user.id}`}>{user.name}</Link>
+              <Link to={`/users/${user.id}`} state={backState(location)}>
+                {user.name}
+              </Link>
             </td>
             <td>{user.email}</td>
             <td>

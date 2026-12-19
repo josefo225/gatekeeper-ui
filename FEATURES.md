@@ -59,12 +59,20 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       email on the user detail (with version). Uses gatekeeper-be's "Admin API — create and
       edit users" (`POST /users`, `PUT /users/{id}`, `user.emailTaken`). Moved here from
       Phase 2 (the owner's choice).
-- [ ] **Minor visual changes:** small usability fixes (the owner's list, plus the improvements
+- [x] **Minor visual changes:** small usability fixes (the owner's list, plus the improvements
       agreed in the feature's plan):
       - A "back" link on every page below a list (a user, a new user; later an application, a
-        client), back to the list it came from. A standard for every new page.
+        client), back to the list as it was (filters, sorting, page). A standard for every new
+        page (CLAUDE.md, *Page standards*).
       - The users list's status filter reloads the list as soon as it changes (no search
-        button needed), and its default is *Active only*.
+        button needed), and its default is *Active only* (`active=any` for every status); the
+        "waiting for access" count counts active users only, as its list shows.
+      - A browser tab title per page ("Ana · Users · gatekeeper admin").
+      - The user page's sections in order: details, name and email, access, grant access,
+        password, and the account status (deactivate / reactivate) last; "(inactive)" next to
+        an inactive user's name.
+      - Name and email's Save enabled only once a value changes.
+      - A "created" message on a new user's page.
 - [ ] **Applications:** paged list (`GET /applications`, filters `name`, `active`), create
       (code + name; code rules shown in the form and fixed after creation), rename (`PUT`, with
       version), close / reopen (`PATCH /active`, with a warning that closing stops every client

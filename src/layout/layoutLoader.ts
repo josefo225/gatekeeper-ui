@@ -4,7 +4,7 @@ import type { Page } from '../api/types.ts'
 import { hasAdminRole, userManager } from '../auth/userManager.ts'
 
 /**
- * The layout's data: how many users wait for access. Reloaded by the router after every
+ * The layout's data: how many active users wait for access. Reloaded by the router after every
  * action, so the count follows grants on its own.
  */
 export async function layoutLoader({ request }: LoaderFunctionArgs) {
@@ -14,7 +14,8 @@ export async function layoutLoader({ request }: LoaderFunctionArgs) {
     return { waitingCount: null }
   }
   const waiting = await api.get<Page<unknown>>('/users', {
-    query: { hasAccess: false, size: 1 },
+    // Active users only, as the list this count links to shows by default.
+    query: { hasAccess: false, active: true, size: 1 },
     signal: request.signal,
   })
   return { waitingCount: waiting.page.totalElements }

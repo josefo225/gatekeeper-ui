@@ -14,5 +14,6 @@ export async function newUserAction({ request }: ActionFunctionArgs) {
       temporaryPassword: text('temporaryPassword'),
     }),
   )
-  return result.status === 'saved' ? redirect(`/users/${encodeURIComponent(result.data.id)}`) : result
+  // `?created`: the user's page says they were created (and how to go on).
+  return result.status === 'saved' ? redirect(`/users/${encodeURIComponent(result.data.id)}?created`) : result
 }

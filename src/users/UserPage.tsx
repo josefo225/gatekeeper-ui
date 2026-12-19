@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { useFetcher, useLoaderData } from 'react-router'
+import { useFetcher, useLoaderData, useSearchParams } from 'react-router'
+import { BackLink } from '../components/BackLink.tsx'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
+import { pageTitle } from '../layout/pageTitle.ts'
 import { GrantAccessForm } from './GrantAccessForm.tsx'
 import { GrantRow } from './GrantRow.tsx'
 import { PasswordResetForm } from './PasswordResetForm.tsx'
@@ -12,9 +14,10 @@ import type { userAction } from './userAction.ts'
 import { SYSTEM, type userLoader } from './userLoader.ts'
 import styles from './UserPage.module.css'
 
-/** One user: details, deactivate / reactivate, and their access to each application. */
+/** One user: details, name and email, access to each application, password and, last, deactivate / reactivate. */
 export function UserPage() {
   const { user, openApplications, myId, names } = useLoaderData<typeof userLoader>()
+  const [searchParams] = useSearchParams()
   const revoke = useFetcher<typeof userAction>({ key: `revoke-${user.id}` })
   const accessHeading = useRef<HTMLHeadingElement>(null)
   const revoked =
@@ -37,7 +40,17 @@ export function UserPage() {
 
   return (
     <>
-      <h1>{user.name}</h1>
+      <title>{pageTitle(user.name, t('users.title'))}</title>
+      <BackLink to="/users" label={t('users.back')} />
+      <h1>
+        {user.name}
+        {!user.active && ' '}
+        {!user.active && <span className={styles.inactiveTag}>{t('user.inactiveTag')}</span>}
+      </h1>
+      {/* After creating the user (see newUserAction). */}
+      {searchParams.has('created') && (
+        <output className={styles.saved}>{t('user.createdMessage', { name: user.name })}</output>
+      )}
       <dl className={styles.details}>
         <dt>{t('user.email')}</dt>
         <dd>{user.email}</dd>
@@ -54,7 +67,6 @@ export function UserPage() {
         <dt>{t('user.updated')}</dt>
         <dd>{t('user.changedBy', { date: formatDateTime(user.updatedAt), who: who(user.updatedBy) })}</dd>
       </dl>
-      <UserActiveForm user={user} isMe={user.id === myId} />
 
       <UserEditForm user={user} />
 
@@ -98,6 +110,12 @@ export function UserPage() {
       <GrantAccessForm userId={user.id} applications={grantable} />
 
       <PasswordResetForm user={user} />
+
+      {/* Last: the action that takes the user's access away. */}
+      <section aria-labelledby={`${user.id}-status`}>
+        <h2 id={`${user.id}-status`}>{t('user.statusTitle')}</h2>
+        <UserActiveForm user={user} isMe={user.id === myId} />
+      </section>
     </>
   )
 }

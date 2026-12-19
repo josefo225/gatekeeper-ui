@@ -1,7 +1,9 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useActionData, useNavigation, useSubmit } from 'react-router'
+import { BackLink } from '../components/BackLink.tsx'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { t } from '../i18n/t.ts'
+import { pageTitle } from '../layout/pageTitle.ts'
 import type { newUserAction } from './newUserAction.ts'
 import { takeTemporaryPassword } from './temporaryPassword.ts'
 import { TemporaryPasswordFields } from './TemporaryPasswordFields.tsx'
@@ -37,6 +39,8 @@ export function NewUserPage() {
 
   return (
     <>
+      <title>{pageTitle(t('newUser.title'), t('users.title'))}</title>
+      <BackLink to="/users" label={t('users.back')} />
       <h1>{t('newUser.title')}</h1>
       <p id={hintId} className={styles.hint}>
         {t('newUser.hint')}

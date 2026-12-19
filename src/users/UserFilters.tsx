@@ -1,5 +1,6 @@
-import { Form, Link, useSearchParams } from 'react-router'
+import { Form, Link, useSearchParams, useSubmit } from 'react-router'
 import { t } from '../i18n/t.ts'
+import { activeFilter } from './listParams.ts'
 import styles from './UsersPage.module.css'
 
 type UserFiltersProps = {
@@ -10,6 +11,7 @@ type UserFiltersProps = {
 /** Filters as a GET form: searching puts them in the URL and starts again at the first page. */
 export function UserFilters({ waiting }: UserFiltersProps) {
   const [searchParams] = useSearchParams()
+  const submit = useSubmit()
   const sort = searchParams.get('sort')
   const size = searchParams.get('size')
 
@@ -29,10 +31,15 @@ export function UserFilters({ waiting }: UserFiltersProps) {
         </label>
         <label>
           {t('users.filter.status')}
-          <select name="active" defaultValue={searchParams.get('active') ?? ''}>
-            <option value="">{t('users.filter.any')}</option>
-            <option value="true">{t('users.active')}</option>
-            <option value="false">{t('users.inactive')}</option>
+          {/* Changing it searches at once (with the name and email as they are typed). */}
+          <select
+            name="active"
+            defaultValue={activeFilter(searchParams)}
+            onChange={(event) => submit(event.currentTarget.form)}
+          >
+            <option value="true">{t('users.filter.activeOnly')}</option>
+            <option value="false">{t('users.filter.inactiveOnly')}</option>
+            <option value="any">{t('users.filter.any')}</option>
           </select>
         </label>
         <button type="submit">{t('users.search')}</button>
