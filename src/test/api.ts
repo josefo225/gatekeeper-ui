@@ -13,3 +13,15 @@ export function pageOf(totalElements: number) {
 export function mockWaitingCount(count: number) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, pageOf(count)))
 }
+
+/** The layout's own request: how many users wait for access. */
+export function isWaitingCount(url: URL): boolean {
+  return url.pathname.endsWith('/users') && url.searchParams.get('size') === '1'
+}
+
+/** Answers each API call with what `answer` gives for its URL (status 200, JSON). */
+export function mockApi(answer: (url: URL) => unknown) {
+  return vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (input) => jsonResponse(200, answer(new URL(String(input)))))
+}

@@ -22,7 +22,7 @@ describe('AppLayout', () => {
 
     const router = await renderLoggedInAt('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Waiting for access' })).toBeInTheDocument()
     expect(router.state.location.pathname + router.state.location.search).toBe('/users?hasAccess=false')
   })
 
@@ -52,22 +52,28 @@ describe('AppLayout', () => {
   })
 
   it('shows "loading" while the next page loads, keeping the current one', async () => {
-    let answer: ((response: Response) => void) | undefined
-    vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(jsonResponse(200, pageOf(3)))
-      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+    // The first request (the count) is answered at once; the next ones wait until released.
+    const pending: (() => void)[] = []
+    let calls = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
+      calls += 1
+      const response = jsonResponse(200, pageOf(calls === 1 ? 3 : 2))
+      return calls === 1
+        ? Promise.resolve(response)
+        : new Promise((resolve) => pending.push(() => resolve(response)))
+    })
     await renderLoggedInAt('/applications')
     await screen.findByRole('heading', { level: 1, name: 'Applications' })
     const status = screen.getByRole('status')
     expect(status).toHaveTextContent('')
 
-    // A new query reloads the layout's count: the navigation waits for it.
-    await userEvent.setup().click(await navigation().findByRole('link', { name: 'Waiting for access (3)' }))
+    await userEvent.setup().click(navigation().getByRole('link', { name: 'Waiting for access (3)' }))
 
     expect(status).toHaveTextContent('Loading…')
     expect(screen.getByRole('heading', { level: 1, name: 'Applications' })).toBeInTheDocument()
-    answer?.(jsonResponse(200, pageOf(2)))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(pending.length).toBeGreaterThan(0))
+    pending.forEach((release) => release())
+    expect(await screen.findByRole('heading', { level: 1, name: 'Waiting for access' })).toBeInTheDocument()
     expect(status).toHaveTextContent('')
     expect(navigation().getByRole('link', { name: 'Waiting for access (2)' })).toBeInTheDocument()
   })
@@ -84,7 +90,7 @@ describe('AppLayout', () => {
 
   it('shows the error page with its error id when the count cannot be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       jsonResponse(500, { code: 'server.error', requestId: 'req-500' }),
     )
 

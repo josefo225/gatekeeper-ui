@@ -39,7 +39,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       *Users* and *Applications*, a "waiting for access" count or link, a not-found page,
       loading and empty states, a confirmation dialog for destructive actions. Simple and
       usable on a laptop screen; no mobile layout needed.
-- [ ] **Users list:** paged table (`GET /users`): name, email, active, applications with
+- [x] **Users list:** paged table (`GET /users`): name, email, active, applications with
       roles, "must change password"; filters `name`, `email`, `active`, and a *Waiting for
       access* view (`hasAccess=false`, the default landing page); sorting and paging (`page`,
       `size`, `sort`) kept in the URL, so a reload or a link keeps the view. An empty state
@@ -54,6 +54,11 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       characters, with a confirmation field) and sends it (`PUT /users/{id}/password`); the
       fields are cleared, the password is never shown again, and the page explains the user
       must change it at the next login. Shows `passwordChangeRequired` on the user.
+- [ ] **Create and edit users:** create a user (email, name and a temporary password, 12–128
+      characters with a confirmation field; no access until granted) and edit a user's name and
+      email on the user detail (with version). Needs from **gatekeeper-be**: "Admin API — create
+      and edit users" (not built yet, and in gatekeeper-be's Phase 2: it has to move to its
+      Phase 1 and be done first). Moved here from Phase 2 (the owner's choice).
 - [ ] **Applications:** paged list (`GET /applications`, filters `name`, `active`), create
       (code + name; code rules shown in the form and fixed after creation), rename (`PUT`, with
       version), close / reopen (`PATCH /active`, with a warning that closing stops every client
@@ -78,14 +83,18 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
 Not needed for the goal; done after the admin UI is live, in any order the owner chooses.
 Several need a gatekeeper-be feature first.
 
-- [ ] **Create and edit users:** create a user with a temporary password, edit name and email
-      (needs gatekeeper-be's "Admin API — create and edit users").
 - [ ] **My account:** the admin's own name and password (needs gatekeeper-be's "Me"
       endpoints).
 - [ ] **Audit log view:** who granted, revoked, deactivated, when (needs gatekeeper-be's "Audit
       log").
 - [ ] **Second language:** a Spanish translation file next to the English one, and a language
       picker (or the browser's language).
+- [ ] **Intermittent Vitest suite error:** sometimes every test file fails with "Vitest failed to
+      find the current suite" (at `afterEach` in `src/test/setup.ts`), usually on the first run
+      after a batch of file changes (an install, a checkout, a Prettier write); the next run
+      passes. Not reproducible on demand. Leads: Vite's caches in `node_modules/.vite`, and an
+      orphaned Vite dev server watching the same files (one was running unseen during several
+      of the failures).
 - [ ] **Role suggestions:** suggest role names already used in an application when granting
       access (still free text). Needs the roles in use from the API.
 

@@ -1,0 +1,49 @@
+.views {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* The current view: marked by more than color (aria-current and bold). */
+.views a[aria-current='page'] {
+  font-weight: 600;
+  color: #1f2328;
+  text-decoration: none;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.grants {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inactive {
+  color: #59636e;
+}
+
+.empty {
+  padding: 1.5rem 0;
+  color: #59636e;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}

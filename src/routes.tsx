@@ -7,6 +7,7 @@ import { ErrorPage } from './layout/ErrorPage.tsx'
 import { layoutLoader } from './layout/layoutLoader.ts'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
 import { UsersPage } from './users/UsersPage.tsx'
+import { usersLoader } from './users/usersLoader.ts'
 
 const loading = <p>{t('app.loading')}</p>
 
@@ -28,7 +29,7 @@ export const routes: RouteObject[] = [
     children: [
       // The landing page: the users waiting for access.
       { index: true, loader: () => redirect('/users?hasAccess=false') },
-      { path: 'users', element: <UsersPage /> },
+      { path: 'users', loader: usersLoader, element: <UsersPage /> },
       { path: 'applications', element: <ApplicationsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

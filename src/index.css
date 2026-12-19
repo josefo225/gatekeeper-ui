@@ -38,3 +38,22 @@ h1 {
   outline: 2px solid #0969da;
   outline-offset: 2px;
 }
+
+/* Tables: data lists (users, applications, clients). */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #d0d7de;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
