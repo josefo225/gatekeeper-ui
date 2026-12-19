@@ -44,7 +44,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       access* view (`hasAccess=false`, the default landing page); sorting and paging (`page`,
       `size`, `sort`) kept in the URL, so a reload or a link keeps the view. An empty state
       (no users match, nobody waiting), moved here from *Layout and navigation*.
-- [ ] **User detail and access:** `GET /users/{id}`: details and audit fields (created,
+- [x] **User detail and access:** `GET /users/{id}`: details and audit fields (created,
       updated, by whom); deactivate / reactivate (`PATCH /active`, with confirmation); the
       grants: grant access to an application with roles (`POST /access`, application picked
       from the open applications), change the roles (`PUT`), revoke (`DELETE`, with
