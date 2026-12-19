@@ -1,3 +1,9 @@
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
 .views {
   display: flex;
   gap: 1rem;

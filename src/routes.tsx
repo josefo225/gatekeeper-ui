@@ -6,6 +6,8 @@ import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
 import { layoutLoader } from './layout/layoutLoader.ts'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
+import { newUserAction } from './users/newUserAction.ts'
+import { NewUserPage } from './users/NewUserPage.tsx'
 import { UsersPage } from './users/UsersPage.tsx'
 import { userAction } from './users/userAction.ts'
 import { userLoader } from './users/userLoader.ts'
@@ -33,6 +35,7 @@ export const routes: RouteObject[] = [
       // The landing page: the users waiting for access.
       { index: true, loader: () => redirect('/users?hasAccess=false') },
       { path: 'users', loader: usersLoader, element: <UsersPage /> },
+      { path: 'users/new', action: newUserAction, element: <NewUserPage /> },
       { path: 'users/:id', loader: userLoader, action: userAction, element: <UserPage /> },
       { path: 'applications', element: <ApplicationsPage /> },
       { path: '*', element: <NotFoundPage /> },

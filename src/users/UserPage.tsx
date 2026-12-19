@@ -7,6 +7,7 @@ import { GrantAccessForm } from './GrantAccessForm.tsx'
 import { GrantRow } from './GrantRow.tsx'
 import { PasswordResetForm } from './PasswordResetForm.tsx'
 import { UserActiveForm } from './UserActiveForm.tsx'
+import { UserEditForm } from './UserEditForm.tsx'
 import type { userAction } from './userAction.ts'
 import { SYSTEM, type userLoader } from './userLoader.ts'
 import styles from './UserPage.module.css'
@@ -54,6 +55,8 @@ export function UserPage() {
         <dd>{t('user.changedBy', { date: formatDateTime(user.updatedAt), who: who(user.updatedBy) })}</dd>
       </dl>
       <UserActiveForm user={user} isMe={user.id === myId} />
+
+      <UserEditForm user={user} />
 
       <section aria-labelledby={`${user.id}-access`}>
         <h2 id={`${user.id}-access`} ref={accessHeading} tabIndex={-1}>

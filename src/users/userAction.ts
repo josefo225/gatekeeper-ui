@@ -5,7 +5,7 @@ import { parseRoles } from './roles.ts'
 import type { Grant, User } from './types.ts'
 
 /**
- * The user detail page's changes, picked by the form's `intent`: deactivate / reactivate, grant
+ * The user detail page's changes, picked by the form's `intent`: edit the email and name, deactivate / reactivate, grant
  * access, change roles, revoke and reset the password. Updates send back the version the page loaded.
  */
 export async function userAction({ params, request }: ActionFunctionArgs) {
@@ -15,6 +15,14 @@ export async function userAction({ params, request }: ActionFunctionArgs) {
   const accessPath = `${userPath}/access/${encodeURIComponent(text('applicationCode'))}`
 
   switch (text('intent')) {
+    case 'edit':
+      return runAction(() =>
+        api.put<User>(userPath, {
+          email: text('email'),
+          name: text('name'),
+          version: Number(text('version')),
+        }),
+      )
     case 'setActive':
       return runAction(() =>
         api.patch<User>(`${userPath}/active`, {

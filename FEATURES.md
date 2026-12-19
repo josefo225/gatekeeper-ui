@@ -54,11 +54,17 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       characters, with a confirmation field) and sends it (`PUT /users/{id}/password`); the
       fields are cleared, the password is never shown again, and the page explains the user
       must change it at the next login. Shows `passwordChangeRequired` on the user.
-- [ ] **Create and edit users:** create a user (email, name and a temporary password, 12–128
+- [x] **Create and edit users:** create a user (email, name and a temporary password, 12–128
       characters with a confirmation field; no access until granted) and edit a user's name and
-      email on the user detail (with version). Needs from **gatekeeper-be**: "Admin API — create
-      and edit users" (not built yet, and in gatekeeper-be's Phase 2: it has to move to its
-      Phase 1 and be done first). Moved here from Phase 2 (the owner's choice).
+      email on the user detail (with version). Uses gatekeeper-be's "Admin API — create and
+      edit users" (`POST /users`, `PUT /users/{id}`, `user.emailTaken`). Moved here from
+      Phase 2 (the owner's choice).
+- [ ] **Minor visual changes:** small usability fixes (the owner's list, plus the improvements
+      agreed in the feature's plan):
+      - A "back" link on every page below a list (a user, a new user; later an application, a
+        client), back to the list it came from. A standard for every new page.
+      - The users list's status filter reloads the list as soon as it changes (no search
+        button needed), and its default is *Active only*.
 - [ ] **Applications:** paged list (`GET /applications`, filters `name`, `active`), create
       (code + name; code rules shown in the form and fixed after creation), rename (`PUT`, with
       version), close / reopen (`PATCH /active`, with a warning that closing stops every client
@@ -71,12 +77,18 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       it's final and logs out that client's users). Handles `client.clientIdTaken`,
       `client.invalidRedirectUri`, `client.invalidScope`, `application.inactive`. Warns before
       deleting the client the admin UI itself uses.
+- [ ] **Visual style:** a consistent look for the whole interface: colors, typography,
+      spacing, buttons (primary, secondary, danger), inputs, tables, dialogs, messages and the
+      header, in plain CSS (global variables for the colors and sizes; no component library).
+      Keeps the contrast and visible focus that accessibility needs.
 - [ ] **README and deployment guide:** complete *Deploy* section: production build
       (`npm run build`, static files in `dist/`), the environment variables at build time, how
       to serve it (any static host, with every route falling back to `index.html`), HTTPS, a
       Content-Security-Policy, the production client registration in gatekeeper (redirect URIs)
-      and the origin to add to gatekeeper's `GATEKEEPER_CORS_ALLOWEDORIGINS`. Then retiring the
-      `postman` client is the owner's choice.
+      and the origin to add to gatekeeper's `GATEKEEPER_CORS_ALLOWEDORIGINS`. A Dockerfile
+      (build, then a static server with the `index.html` fallback) and a `compose.yaml` to run
+      the built app locally against the local gatekeeper. Then retiring the `postman` client is
+      the owner's choice.
 
 ## Phase 2 — extras
 
