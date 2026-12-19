@@ -1,5 +1,11 @@
 import { redirect, type RouteObject } from 'react-router'
+import { applicationAction } from './applications/applicationAction.ts'
+import { applicationLoader } from './applications/applicationLoader.ts'
+import { ApplicationPage } from './applications/ApplicationPage.tsx'
+import { applicationsLoader } from './applications/applicationsLoader.ts'
 import { ApplicationsPage } from './applications/ApplicationsPage.tsx'
+import { newApplicationAction } from './applications/newApplicationAction.ts'
+import { NewApplicationPage } from './applications/NewApplicationPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { t } from './i18n/t.ts'
 import { AppLayout } from './layout/AppLayout.tsx'
@@ -37,7 +43,14 @@ export const routes: RouteObject[] = [
       { path: 'users', loader: usersLoader, element: <UsersPage /> },
       { path: 'users/new', action: newUserAction, element: <NewUserPage /> },
       { path: 'users/:id', loader: userLoader, action: userAction, element: <UserPage /> },
-      { path: 'applications', element: <ApplicationsPage /> },
+      { path: 'applications', loader: applicationsLoader, element: <ApplicationsPage /> },
+      { path: 'applications/new', action: newApplicationAction, element: <NewApplicationPage /> },
+      {
+        path: 'applications/:code',
+        loader: applicationLoader,
+        action: applicationAction,
+        element: <ApplicationPage />,
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

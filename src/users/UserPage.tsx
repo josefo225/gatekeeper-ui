@@ -11,7 +11,8 @@ import { PasswordResetForm } from './PasswordResetForm.tsx'
 import { UserActiveForm } from './UserActiveForm.tsx'
 import { UserEditForm } from './UserEditForm.tsx'
 import type { userAction } from './userAction.ts'
-import { SYSTEM, type userLoader } from './userLoader.ts'
+import { whoChanged } from './names.ts'
+import type { userLoader } from './userLoader.ts'
 import styles from './UserPage.module.css'
 
 /** One user: details, name and email, access to each application, password and, last, deactivate / reactivate. */
@@ -30,11 +31,7 @@ export function UserPage() {
     }
   }, [revoked])
 
-  const who = (id: string) => {
-    if (id === SYSTEM) return t('user.by.system')
-    if (id === myId) return t('user.by.you')
-    return names[id] ?? id
-  }
+  const who = (id: string) => whoChanged(id, myId, names)
   const granted = new Set(user.access.map((grant) => grant.application.code))
   const grantable = openApplications.filter((application) => !granted.has(application.code))
 
