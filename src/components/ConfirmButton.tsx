@@ -1,0 +1,63 @@
+import { useId, useRef } from 'react'
+import { t } from '../i18n/t.ts'
+import styles from './ConfirmButton.module.css'
+
+type ConfirmButtonProps = {
+  /** The button's text, e.g. "Deactivate". */
+  label: string
+  /** The dialog's heading, e.g. "Deactivate Ana?". */
+  title: string
+  /** What happens, e.g. "Ana can no longer log in to any app." */
+  message: string
+  /** The confirming button's text, e.g. "Deactivate". */
+  confirmLabel: string
+  /** Called after the admin confirms; the page submits its action here. */
+  onConfirm: () => void
+  disabled?: boolean
+}
+
+/**
+ * A button for a destructive action: it asks first in a native modal <dialog> (focus moved to
+ * it and back, Escape cancels). Nothing happens until the admin confirms.
+ */
+export function ConfirmButton({
+  label,
+  title,
+  message,
+  confirmLabel,
+  onConfirm,
+  disabled,
+}: ConfirmButtonProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  function handleConfirm() {
+    dialogRef.current?.close()
+    onConfirm()
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.danger}
+        disabled={disabled}
+        onClick={() => dialogRef.current?.showModal()}
+      >
+        {label}
+      </button>
+      <dialog ref={dialogRef} aria-labelledby={titleId} className={styles.dialog}>
+        <h2 id={titleId}>{title}</h2>
+        <p>{message}</p>
+        <div className={styles.actions}>
+          <button type="button" onClick={() => dialogRef.current?.close()}>
+            {t('dialog.cancel')}
+          </button>
+          <button type="button" className={styles.danger} onClick={handleConfirm}>
+            {confirmLabel}
+          </button>
+        </div>
+      </dialog>
+    </>
+  )
+}

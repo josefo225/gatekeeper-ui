@@ -2,6 +2,19 @@
 export const en = {
   'app.name': 'gatekeeper admin',
   'app.loading': 'Loading…',
+  // TEMPORARY: shown by the placeholder pages until the Users list and Applications features.
+  'app.notBuilt': 'This page comes with a later feature.',
+
+  'nav.label': 'Main',
+  'nav.skip': 'Skip to content',
+  'nav.users': 'Users',
+  'nav.applications': 'Applications',
+  'nav.waiting': 'Waiting for access ({count})',
+
+  'users.title': 'Users',
+  'applications.title': 'Applications',
+
+  'dialog.cancel': 'Cancel',
 
   'auth.logout': 'Log out',
   'auth.login': 'Log in',

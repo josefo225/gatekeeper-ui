@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
+import { Link, useRouteError } from 'react-router'
 import { ApiError } from '../api/ApiError.ts'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { t } from '../i18n/t.ts'
@@ -10,28 +10,15 @@ type ErrorPageProps = {
 }
 
 /**
- * A route's errorElement: a page that doesn't exist, an API error a loader threw (translated by
- * its code, with the request id) or any other error the page can't handle.
+ * A route's errorElement: an API error a loader threw (translated by its code, with the request
+ * id) or any other error the page can't handle. Unknown addresses get NotFoundPage instead.
  */
 export function ErrorPage({ text }: ErrorPageProps) {
   const error = useRouteError()
-  const notFound = isRouteErrorResponse(error) && error.status === 404
 
   useEffect(() => {
-    if (!notFound) {
-      console.error(error)
-    }
-  }, [error, notFound])
-
-  if (notFound) {
-    return (
-      <main>
-        <h1>{t('error.notFound.title')}</h1>
-        <p>{t('error.notFound.text')}</p>
-        <Link to="/">{t('error.home')}</Link>
-      </main>
-    )
-  }
+    console.error(error)
+  }, [error])
 
   return (
     <main>

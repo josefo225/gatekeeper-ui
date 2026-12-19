@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it, vi } from 'vitest'
 import { userManager } from './auth/userManager.ts'
 import { routes } from './routes.tsx'
+import { mockWaitingCount } from './test/api.ts'
 import { fakeUser, logInAs } from './test/auth.ts'
 
 function renderAt(path: string) {
@@ -13,41 +14,45 @@ function renderAt(path: string) {
   return router
 }
 
-describe('routes', () => {
+describe('routes: login and logout', () => {
   it('sends a visitor without a login to gatekeeper, coming back to the same page', async () => {
     const signinRedirect = vi.spyOn(userManager, 'signinRedirect').mockResolvedValue()
 
-    renderAt('/?view=waiting')
+    renderAt('/applications?view=all')
 
-    await waitFor(() => expect(signinRedirect).toHaveBeenCalledWith({ state: '/?view=waiting' }))
+    await waitFor(() => expect(signinRedirect).toHaveBeenCalledWith({ state: '/applications?view=all' }))
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 
   it('shows the page with the admin name and a logout button to a logged-in admin', async () => {
+    mockWaitingCount(0)
     await logInAs(fakeUser({ name: 'Ada Admin' }))
 
-    renderAt('/')
+    renderAt('/applications')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'gatekeeper admin' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Applications' })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toHaveTextContent('Ada Admin')
     expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
   })
 
-  it('shows "not an admin" with a logout button to a user without the ADMIN role', async () => {
+  it('shows "not an admin" with a logout button to a user without the ADMIN role, without calling the API', async () => {
+    const fetchMock = mockWaitingCount(0)
     await logInAs(fakeUser({ roles: ['USER'], email: 'bob@example.com' }))
 
-    renderAt('/')
+    renderAt('/users')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Not an admin' })).toBeInTheDocument()
     expect(screen.getByText(/bob@example\.com does not have the ADMIN role/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('logs out through gatekeeper', async () => {
+    mockWaitingCount(0)
     const signoutRedirect = vi.spyOn(userManager, 'signoutRedirect').mockResolvedValue()
     await logInAs()
-    renderAt('/')
+    renderAt('/users')
 
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Log out' }))
 
@@ -55,9 +60,10 @@ describe('routes', () => {
   })
 
   it('shows "logged out" when the token renewal fails, and logs in again from there', async () => {
+    mockWaitingCount(0)
     const signinRedirect = vi.spyOn(userManager, 'signinRedirect').mockResolvedValue()
     await logInAs()
-    renderAt('/?view=waiting')
+    renderAt('/applications?view=all')
     await screen.findByRole('button', { name: 'Log out' })
 
     // The event oidc-client-ts raises when a renewal fails (faking a real one needs timers and the token endpoint).
@@ -68,11 +74,12 @@ describe('routes', () => {
       await screen.findByRole('heading', { level: 1, name: 'You have been logged out' }),
     ).toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Log in' }))
-    expect(signinRedirect).toHaveBeenCalledWith({ state: '/?view=waiting' })
+    expect(signinRedirect).toHaveBeenCalledWith({ state: '/applications?view=all' })
   })
 
   it('completes the login on /callback and goes back to the page the admin was on', async () => {
-    const user = fakeUser({ state: '/?view=waiting' })
+    mockWaitingCount(0)
+    const user = fakeUser({ state: '/applications?view=all' })
     const callback = vi.spyOn(userManager, 'signinRedirectCallback').mockImplementation(async () => {
       await logInAs(user)
       return user
@@ -80,9 +87,9 @@ describe('routes', () => {
 
     const router = renderAt('/callback?code=abc&state=xyz')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'gatekeeper admin' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Applications' })).toBeInTheDocument()
     expect(callback).toHaveBeenCalledWith(expect.stringContaining('/callback?code=abc&state=xyz'))
-    expect(router.state.location.pathname + router.state.location.search).toBe('/?view=waiting')
+    expect(router.state.location.pathname + router.state.location.search).toBe('/applications?view=all')
   })
 
   it('shows "login failed" with a way to try again when the callback fails', async () => {
@@ -94,11 +101,5 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument()
     expect(screen.getByText('The login could not be completed. Try again.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/')
-  })
-
-  it('shows "page not found" for an unknown address', async () => {
-    renderAt('/no-such-page')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
   })
 })

@@ -1,9 +1,12 @@
-import type { RouteObject } from 'react-router'
+import { redirect, type RouteObject } from 'react-router'
+import { ApplicationsPage } from './applications/ApplicationsPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { t } from './i18n/t.ts'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
-import { HomePage } from './layout/HomePage.tsx'
+import { layoutLoader } from './layout/layoutLoader.ts'
+import { NotFoundPage } from './layout/NotFoundPage.tsx'
+import { UsersPage } from './users/UsersPage.tsx'
 
 const loading = <p>{t('app.loading')}</p>
 
@@ -18,9 +21,16 @@ export const routes: RouteObject[] = [
   {
     // Every page below needs a logged-in user.
     middleware: [requireLogin],
+    loader: layoutLoader,
     element: <AppLayout />,
     hydrateFallbackElement: loading,
     errorElement: <ErrorPage />,
-    children: [{ index: true, element: <HomePage /> }],
+    children: [
+      // The landing page: the users waiting for access.
+      { index: true, loader: () => redirect('/users?hasAccess=false') },
+      { path: 'users', element: <UsersPage /> },
+      { path: 'applications', element: <ApplicationsPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
   },
 ]
