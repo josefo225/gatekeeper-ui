@@ -19,7 +19,10 @@ export function UsersPage() {
 
   return (
     <>
-      <h1>{title}</h1>
+      <div className={styles.titleRow}>
+        <h1>{title}</h1>
+        <Link to="/users/new">{t('users.new')}</Link>
+      </div>
       <nav aria-label={t('users.views')} className={styles.views}>
         <Link to="/users" aria-current={waiting ? undefined : 'page'}>
           {t('users.view.all')}

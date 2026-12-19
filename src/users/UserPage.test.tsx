@@ -436,3 +436,65 @@ describe('UserPage password reset', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed this.')
   })
 })
+
+describe('UserPage name and email', () => {
+  it("saves the email and name with the user's version and shows the new values", async () => {
+    const state = { user: anAna() }
+    const requests = await renderUserPage(state, () => {
+      state.user = anAna({ email: 'ana.b@example.com', name: 'Ana B', version: 4 })
+      return state.user
+    })
+    const user = userEvent.setup()
+
+    const email = screen.getByLabelText('Email')
+    expect(email).toHaveValue('ana@example.com')
+    await user.clear(email)
+    await user.type(email, 'ana.b@example.com')
+    await user.clear(screen.getByLabelText('Name'))
+    await user.type(screen.getByLabelText('Name'), 'Ana B')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('The name and email are saved.')).toBeInTheDocument()
+    expect(writes(requests)).toEqual([
+      {
+        method: 'PUT',
+        path: '/api/v1/users/u-ana',
+        body: { email: 'ana.b@example.com', name: 'Ana B', version: 3 },
+      },
+    ])
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ana B' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Name')).toHaveValue('Ana B')
+  })
+
+  it('shows user.emailTaken', async () => {
+    await renderUserPage({ user: anAna() }, () =>
+      problem(422, { code: 'user.emailTaken', args: { email: 'boss@example.com' } }),
+    )
+    const user = userEvent.setup()
+
+    await user.clear(screen.getByLabelText('Email'))
+    await user.type(screen.getByLabelText('Email'), 'boss@example.com')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Another user already has the email boss@example.com.',
+    )
+  })
+
+  it('on a 409 says the user changed elsewhere and shows them as they are now', async () => {
+    const state = { user: anAna() }
+    await renderUserPage(state, () => {
+      state.user = anAna({ name: 'Ana Changed', version: 4 })
+      return problem(409, { code: 'conflict.version' })
+    })
+    const user = userEvent.setup()
+
+    await user.clear(screen.getByLabelText('Name'))
+    await user.type(screen.getByLabelText('Name'), 'Ana Mine')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed this.')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ana Changed' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Name')).toHaveValue('Ana Changed')
+  })
+})

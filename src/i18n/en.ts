@@ -54,6 +54,16 @@ export const en = {
   'user.reactivate': 'Reactivate',
   'user.saved.active': 'The account is active again.',
   'user.saved.inactive': 'The account is deactivated.',
+  'user.name': 'Name',
+  'users.new': 'New user',
+  'newUser.title': 'New user',
+  'newUser.hint':
+    'Type a temporary password (12 to 128 characters) and give it to the user: they must choose a new one at their first login. They get no access until you grant it on their page.',
+  'newUser.submit': 'Create user',
+  'edit.title': 'Name and email',
+  'edit.hint': 'A new email is the login name at once: the old one stops working.',
+  'edit.submit': 'Save',
+  'edit.saved': 'The name and email are saved.',
   'password.title': 'Password',
   'password.hint':
     'Type a temporary password (12 to 128 characters) and give it to the user. Their old password stops working, and they must choose a new one at their next login. The temporary password is not shown again.',
@@ -134,6 +144,7 @@ export const en = {
   'api.access.exists': 'The user already has access to "{applicationCode}": change their roles instead.',
   'api.access.lastAdmin':
     'This is the last active admin: give someone else the ADMIN role in gatekeeper first.',
+  'api.user.emailTaken': 'Another user already has the email {email}.',
   'api.user.selfDeactivation': 'You cannot deactivate your own account.',
   'api.application.codeTaken': 'An application with the code "{code}" already exists.',
   'api.application.gatekeeperRequired': 'The gatekeeper application cannot be closed.',
