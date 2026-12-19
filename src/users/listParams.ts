@@ -1,3 +1,12 @@
+/**
+ * The users list's status filter from the URL: without `active`, active users only;
+ * `active=any` shows every status.
+ */
+export function activeFilter(params: URLSearchParams): 'true' | 'false' | 'any' {
+  const active = params.get('active')
+  return active === 'false' || active === 'any' ? active : 'true'
+}
+
 export type Sort = {
   property: string
   direction: 'asc' | 'desc'

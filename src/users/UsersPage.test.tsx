@@ -109,7 +109,60 @@ describe('UsersPage', () => {
     const views = within(screen.getByRole('navigation', { name: 'Views' }))
     expect(views.getByRole('link', { name: 'Waiting for access' })).toHaveAttribute('aria-current', 'page')
     expect(views.getByRole('link', { name: 'All users' })).not.toHaveAttribute('aria-current')
-    expect(lastQuery(listRequests)).toBe('hasAccess=false')
+    // Active users only by default.
+    expect(lastQuery(listRequests)).toBe('active=true&hasAccess=false')
+  })
+
+  it('shows active users by default', async () => {
+    const { listRequests } = await renderUsersAt('/users')
+
+    expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('true')
+    expect(lastQuery(listRequests)).toBe('active=true')
+  })
+
+  it('shows every status with "Any status"', async () => {
+    const { listRequests } = await renderUsersAt('/users?active=any')
+
+    expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('any')
+    expect(lastQuery(listRequests)).toBe('')
+  })
+
+  it('reloads the list as soon as the status changes, keeping the other filters', async () => {
+    const { router, listRequests } = await renderUsersAt('/users?name=ana&sort=email,asc&page=2')
+
+    await userEvent.setup().selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Any status')
+
+    await vi.waitFor(() =>
+      expect(new URLSearchParams(router.state.location.search).get('active')).toBe('any'),
+    )
+    expect(new URLSearchParams(router.state.location.search).get('page')).toBeNull()
+    expect(lastQuery(listRequests)).toBe('name=ana&sort=email%2Casc')
+  })
+
+  it('goes back from a user to the list as it was', async () => {
+    await logInAs()
+    mockApi((url) => {
+      if (isWaitingCount(url)) return pageOf(1)
+      if (url.pathname.endsWith('/users/u-ana')) return ana
+      if (url.pathname.endsWith('/applications')) return pageOf(0)
+      return usersPage([ana, bob])
+    })
+    const router = createMemoryRouter(routes, { initialEntries: ['/users?name=an&sort=email,asc&page=1'] })
+    render(<RouterProvider router={router} />)
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('link', { name: 'Ana' }))
+    await screen.findByRole('heading', { level: 1, name: 'Ana' })
+    await user.click(screen.getByRole('link', { name: 'Back to users' }))
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/users'))
+    expect(router.state.location.search).toBe('?name=an&sort=email,asc&page=1')
+  })
+
+  it('names the browser tab after the view', async () => {
+    await renderUsersAt('/users?hasAccess=false')
+
+    await vi.waitFor(() => expect(document.title).toBe('Waiting for access · gatekeeper admin'))
   })
 
   it('says no user matches when a filtered list is empty', async () => {
@@ -123,7 +176,7 @@ describe('UsersPage', () => {
     const user = userEvent.setup()
 
     await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'ana')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Inactive')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Inactive only')
     await user.click(screen.getByRole('button', { name: 'Search' }))
 
     await vi.waitFor(() => expect(router.state.location.search).toContain('name=ana'))

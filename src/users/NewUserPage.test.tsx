@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes.tsx'
 import { isWaitingCount, jsonResponse, mockApiRequests, pageOf, type ApiRequest } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
@@ -62,6 +62,9 @@ describe('NewUserPage', () => {
     await user.click(await screen.findByRole('link', { name: 'New user' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'New user' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(document.title).toBe('New user · Users · gatekeeper admin'))
+    await user.click(screen.getByRole('link', { name: 'Back to users' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument()
   })
 
   it('creates the user and opens their page', async () => {
@@ -72,6 +75,9 @@ describe('NewUserPage', () => {
     await fillIn(user)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Nora' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Nora is created. Grant them access to an application below.'),
+    ).toBeInTheDocument()
     expect(posts(requests)).toEqual([
       { email: 'nora@example.com', name: 'Nora', temporaryPassword: PASSWORD },
     ])

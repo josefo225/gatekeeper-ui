@@ -74,7 +74,10 @@ async function renderUserPage(
   })
   const router = createMemoryRouter(routes, { initialEntries: [`/users/${state.user.id}`] })
   render(<RouterProvider router={router} />)
-  await screen.findByRole('heading', { level: 1, name: state.user.name })
+  await screen.findByRole('heading', {
+    level: 1,
+    name: state.user.active ? state.user.name : `${state.user.name} (inactive)`,
+  })
   return requests
 }
 
@@ -496,5 +499,45 @@ describe('UserPage name and email', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed this.')
     expect(await screen.findByRole('heading', { level: 1, name: 'Ana Changed' })).toBeInTheDocument()
     expect(screen.getByLabelText('Name')).toHaveValue('Ana Changed')
+  })
+})
+
+describe('UserPage navigation and layout', () => {
+  it('names the browser tab after the user and, opened directly, goes back to the users list', async () => {
+    await renderUserPage({ user: anAna() })
+
+    await vi.waitFor(() => expect(document.title).toBe('Ana · Users · gatekeeper admin'))
+    expect(screen.getByRole('link', { name: 'Back to users' })).toHaveAttribute('href', '/users')
+  })
+
+  it('says an inactive user is inactive in the heading', async () => {
+    await renderUserPage({ user: anAna({ active: false }) })
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ana (inactive)')
+  })
+
+  it('shows the sections in order, with the account status last', async () => {
+    await renderUserPage({ user: anAna() })
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Name and email',
+      'Access',
+      'Grant access',
+      'Password',
+      'Account status',
+    ])
+  })
+
+  it('enables Save only when the name or email differs from the saved one', async () => {
+    await renderUserPage({ user: anAna() })
+    const user = userEvent.setup()
+    const save = screen.getByRole('button', { name: 'Save' })
+    expect(save).toBeDisabled()
+
+    await user.type(screen.getByLabelText('Name'), 'x')
+    expect(save).toBeEnabled()
+
+    await user.type(screen.getByLabelText('Name'), '{Backspace}')
+    expect(save).toBeDisabled()
   })
 })

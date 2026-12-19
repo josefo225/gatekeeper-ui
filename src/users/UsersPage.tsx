@@ -1,27 +1,33 @@
-import { Link, useLoaderData, useSearchParams } from 'react-router'
+import { Link, useLoaderData, useLocation, useSearchParams } from 'react-router'
 import type { Page } from '../api/types.ts'
+import { backState } from '../components/backTo.ts'
 import { t } from '../i18n/t.ts'
-import { withParams } from './listParams.ts'
+import { pageTitle } from '../layout/pageTitle.ts'
+import { activeFilter, withParams } from './listParams.ts'
 import { UserFilters } from './UserFilters.tsx'
 import { UserTable } from './UserTable.tsx'
 import type { usersLoader } from './usersLoader.ts'
 import styles from './UsersPage.module.css'
 
-const FILTERS = ['name', 'email', 'active']
-
 /** The users: all of them or those waiting for access, filtered, sorted and paged by the URL. */
 export function UsersPage() {
   const users = useLoaderData<typeof usersLoader>()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const waiting = searchParams.get('hasAccess') === 'false'
-  const filtered = FILTERS.some((name) => searchParams.get(name))
+  // The default status (active only) is not a filter the admin chose.
+  const filtered =
+    Boolean(searchParams.get('name') || searchParams.get('email')) || activeFilter(searchParams) !== 'true'
   const title = waiting ? t('users.waiting.title') : t('users.title')
 
   return (
     <>
+      <title>{pageTitle(title)}</title>
       <div className={styles.titleRow}>
         <h1>{title}</h1>
-        <Link to="/users/new">{t('users.new')}</Link>
+        <Link to="/users/new" state={backState(location)}>
+          {t('users.new')}
+        </Link>
       </div>
       <nav aria-label={t('users.views')} className={styles.views}>
         <Link to="/users" aria-current={waiting ? undefined : 'page'}>

@@ -302,6 +302,15 @@ linter enforces part of it; the rest is reviewed by hand.
   signal (e.g. "inactive" is written, not only greyed out).
 - The `jsx-a11y` lint rules stay on.
 
+### Page standards
+
+- **Every page below a list** (a user, a new user, an application, a client) starts with a
+  `BackLink` ("← Back to …") to that list. The list passes its own address in its links'
+  `state` (`backState(location)`), so going back keeps its filters, sorting and page; a page
+  opened directly goes to the list's plain address.
+- **Every page names the browser tab** with React's `<title>` and `pageTitle(...)`: the page,
+  then the sections above it ("Ana · Users · gatekeeper admin").
+
 ### Testing
 
 - Unit tests (Vitest + React Testing Library) for every module with logic: the API module,

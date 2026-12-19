@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from 'react'
 import { useFetcher } from 'react-router'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { t } from '../i18n/t.ts'
@@ -14,19 +15,29 @@ type UserEditFormProps = {
 export function UserEditForm({ user }: UserEditFormProps) {
   // Keyed: the result stays when the form is renewed after the reload.
   const fetcher = useFetcher<typeof userAction>({ key: `edit-${user.id}` })
+  // The version whose values the admin changed: a new version (the form starts again) has none.
+  const [changedVersion, setChangedVersion] = useState<number | null>(null)
+  const changed = changedVersion === user.version
   const result = fetcher.data
   const errors = result?.status === 'error' ? result.error.fieldErrors : {}
+
+  // Save is only useful once a value differs from the saved one.
+  function handleChange(event: FormEvent<HTMLFormElement>) {
+    const form = new FormData(event.currentTarget)
+    const differs = form.get('email') !== user.email || form.get('name') !== user.name
+    setChangedVersion(differs ? user.version : null)
+  }
 
   return (
     <section aria-labelledby={`${user.id}-edit`}>
       <h2 id={`${user.id}-edit`}>{t('edit.title')}</h2>
       <p className={styles.hint}>{t('edit.hint')}</p>
       {/* A new version (saved here or elsewhere) shows the user's values as they are now. */}
-      <fetcher.Form method="post" key={user.version} className={styles.grantForm}>
+      <fetcher.Form method="post" key={user.version} onChange={handleChange} className={styles.grantForm}>
         <input type="hidden" name="intent" value="edit" />
         <input type="hidden" name="version" value={user.version} />
         <UserFields errors={errors} initial={user} />
-        <button type="submit" disabled={fetcher.state !== 'idle'}>
+        <button type="submit" disabled={!changed || fetcher.state !== 'idle'}>
           {t('edit.submit')}
         </button>
       </fetcher.Form>
