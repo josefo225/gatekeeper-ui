@@ -6,7 +6,7 @@ import type { Grant, User } from './types.ts'
 
 /**
  * The user detail page's changes, picked by the form's `intent`: deactivate / reactivate, grant
- * access, change roles and revoke. Updates send back the version the page loaded.
+ * access, change roles, revoke and reset the password. Updates send back the version the page loaded.
  */
 export async function userAction({ params, request }: ActionFunctionArgs) {
   const userPath = `/users/${encodeURIComponent(params.id ?? '')}`
@@ -32,6 +32,13 @@ export async function userAction({ params, request }: ActionFunctionArgs) {
     case 'changeRoles':
       return runAction(() =>
         api.put<Grant>(accessPath, { roles: parseRoles(text('roles')), version: Number(text('version')) }),
+      )
+    case 'resetPassword':
+      return runAction(() =>
+        api.put<User>(`${userPath}/password`, {
+          temporaryPassword: text('temporaryPassword'),
+          version: Number(text('version')),
+        }),
       )
     case 'revoke':
       return runAction(async () => {

@@ -5,6 +5,7 @@ import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
 import { GrantAccessForm } from './GrantAccessForm.tsx'
 import { GrantRow } from './GrantRow.tsx'
+import { PasswordResetForm } from './PasswordResetForm.tsx'
 import { UserActiveForm } from './UserActiveForm.tsx'
 import type { userAction } from './userAction.ts'
 import { SYSTEM, type userLoader } from './userLoader.ts'
@@ -92,6 +93,8 @@ export function UserPage() {
       </section>
 
       <GrantAccessForm userId={user.id} applications={grantable} />
+
+      <PasswordResetForm user={user} />
     </>
   )
 }

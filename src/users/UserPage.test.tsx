@@ -358,3 +358,81 @@ describe('UserPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('This user does not exist (id u-x).')
   })
 })
+
+const PASSWORD = 'temporary-pass-1'
+const passwordField = () => screen.getByLabelText('Temporary password')
+const confirmField = () => screen.getByLabelText('Repeat the temporary password')
+
+async function typePasswords(user: ReturnType<typeof userEvent.setup>, password: string, confirm: string) {
+  await user.type(passwordField(), password)
+  await user.type(confirmField(), confirm)
+  await user.click(screen.getByRole('button', { name: 'Reset password' }))
+}
+
+describe('UserPage password reset', () => {
+  it("sends the temporary password with the user's version, clears the fields and confirms", async () => {
+    const state = { user: anAna() }
+    const requests = await renderUserPage(state, () => {
+      state.user = anAna({ passwordChangeRequired: true, version: 4 })
+      return state.user
+    })
+    const user = userEvent.setup()
+
+    expect(passwordField()).toHaveAttribute('autocomplete', 'new-password')
+    expect(passwordField()).toHaveValue('')
+    await typePasswords(user, PASSWORD, PASSWORD)
+
+    expect(
+      await screen.findByText('The password is reset. Ana must choose a new one at the next login.'),
+    ).toBeInTheDocument()
+    expect(writes(requests)).toEqual([
+      {
+        method: 'PUT',
+        path: '/api/v1/users/u-ana/password',
+        body: { temporaryPassword: PASSWORD, version: 3 },
+      },
+    ])
+    expect(passwordField()).toHaveValue('')
+    expect(confirmField()).toHaveValue('')
+    expect(await screen.findByText('Yes, at the next login')).toBeInTheDocument()
+  })
+
+  it("doesn't send when the two passwords differ, and clears them", async () => {
+    const requests = await renderUserPage({ user: anAna() })
+    const user = userEvent.setup()
+
+    await typePasswords(user, PASSWORD, `${PASSWORD}x`)
+
+    expect(screen.getByText('The two passwords are not the same. Type them again.')).toBeInTheDocument()
+    expect(confirmField()).toHaveAttribute('aria-invalid', 'true')
+    expect(passwordField()).toHaveValue('')
+    expect(confirmField()).toHaveValue('')
+    expect(writes(requests)).toEqual([])
+  })
+
+  it("shows the API's error for the password next to it, and clears the fields", async () => {
+    await renderUserPage({ user: anAna() }, () =>
+      problem(400, {
+        code: 'request.validation',
+        errors: { temporaryPassword: { code: 'Size', args: { min: 12, max: 128 } } },
+      }),
+    )
+    const user = userEvent.setup()
+
+    await typePasswords(user, PASSWORD, PASSWORD)
+
+    expect(await screen.findByText('Must be between 12 and 128 long.')).toBeInTheDocument()
+    expect(passwordField()).toHaveAttribute('aria-invalid', 'true')
+    expect(passwordField()).toHaveValue('')
+    expect(confirmField()).toHaveValue('')
+  })
+
+  it('on a 409 says the user changed elsewhere', async () => {
+    await renderUserPage({ user: anAna() }, () => problem(409, { code: 'conflict.version' }))
+    const user = userEvent.setup()
+
+    await typePasswords(user, PASSWORD, PASSWORD)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed this.')
+  })
+})

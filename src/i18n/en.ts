@@ -54,6 +54,14 @@ export const en = {
   'user.reactivate': 'Reactivate',
   'user.saved.active': 'The account is active again.',
   'user.saved.inactive': 'The account is deactivated.',
+  'password.title': 'Password',
+  'password.hint':
+    'Type a temporary password (12 to 128 characters) and give it to the user. Their old password stops working, and they must choose a new one at their next login. The temporary password is not shown again.',
+  'password.new': 'Temporary password',
+  'password.confirm': 'Repeat the temporary password',
+  'password.mismatch': 'The two passwords are not the same. Type them again.',
+  'password.submit': 'Reset password',
+  'password.saved': 'The password is reset. {name} must choose a new one at the next login.',
 
   'access.title': 'Access',
   'access.none': 'This user has no access to any application yet.',
