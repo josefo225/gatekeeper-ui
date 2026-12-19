@@ -82,12 +82,15 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       headers, paging and list parameters). Same standards as the users pages: status filter
       reloading at once and defaulting to *Open only*, back links, tab titles, Save enabled
       only after a change.
-- [ ] **Clients:** on the application page, its clients (`GET /applications/{code}/clients`);
+- [x] **Clients:** on the application page, its clients (`GET /applications/{code}/clients`);
       register (client id, name, 1–5 redirect URIs, 0–5 post-logout URIs, scopes with `openid`
       always on), edit (`PUT`: name, URIs, scopes), delete (`DELETE`, with a confirmation that
       it's final and logs out that client's users). Handles `client.clientIdTaken`,
       `client.invalidRedirectUri`, `client.invalidScope`, `application.inactive`. Warns before
-      deleting the client the admin UI itself uses.
+      deleting the client the admin UI itself uses. URIs typed one per line; a client page per
+      client (back link, tab title, Save enabled only after a change); no register link while
+      the application is closed. Also made three users-list tests wait for the page to be
+      drawn (they failed now and then on busy runs).
 - [ ] **Visual style:** a consistent look for the whole interface: colors, typography,
       spacing, buttons (primary, secondary, danger), inputs, tables, dialogs, messages and the
       header, in plain CSS (global variables for the colors and sizes; no component library).

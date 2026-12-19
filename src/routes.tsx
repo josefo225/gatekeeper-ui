@@ -4,7 +4,13 @@ import { applicationLoader } from './applications/applicationLoader.ts'
 import { ApplicationPage } from './applications/ApplicationPage.tsx'
 import { applicationsLoader } from './applications/applicationsLoader.ts'
 import { ApplicationsPage } from './applications/ApplicationsPage.tsx'
+import { clientAction } from './applications/clientAction.ts'
+import { clientLoader } from './applications/clientLoader.ts'
+import { ClientPage } from './applications/ClientPage.tsx'
 import { newApplicationAction } from './applications/newApplicationAction.ts'
+import { newClientAction } from './applications/newClientAction.ts'
+import { newClientLoader } from './applications/newClientLoader.ts'
+import { NewClientPage } from './applications/NewClientPage.tsx'
 import { NewApplicationPage } from './applications/NewApplicationPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { t } from './i18n/t.ts'
@@ -50,6 +56,18 @@ export const routes: RouteObject[] = [
         loader: applicationLoader,
         action: applicationAction,
         element: <ApplicationPage />,
+      },
+      {
+        path: 'applications/:code/clients/new',
+        loader: newClientLoader,
+        action: newClientAction,
+        element: <NewClientPage />,
+      },
+      {
+        path: 'applications/:code/clients/:clientId',
+        loader: clientLoader,
+        action: clientAction,
+        element: <ClientPage />,
       },
       { path: '*', element: <NotFoundPage /> },
     ],

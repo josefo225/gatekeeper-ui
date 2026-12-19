@@ -27,6 +27,7 @@ async function renderNewApplicationPage(create: (request: ApiRequest) => unknown
     if (request.method === 'POST') return create(request)
     if (isWaitingCount(request.url)) return pageOf(0)
     if (request.url.pathname.endsWith('/applications/notes')) return notes
+    if (request.url.pathname.endsWith('/applications/notes/clients')) return []
     return pageOf(0)
   })
   const router = createMemoryRouter(routes, { initialEntries: ['/applications/new'] })

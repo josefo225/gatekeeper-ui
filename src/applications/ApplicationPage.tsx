@@ -5,14 +5,16 @@ import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
 import { whoChanged } from '../users/names.ts'
 import { ApplicationActiveForm } from './ApplicationActiveForm.tsx'
+import { ApplicationClients } from './ApplicationClients.tsx'
 import type { applicationLoader } from './applicationLoader.ts'
 import styles from './ApplicationPage.module.css'
 import { ApplicationRenameForm } from './ApplicationRenameForm.tsx'
 
-/** One application: details, rename and, last, close / reopen. */
+/** One application: details, rename, its clients and, last, close / reopen. */
 export function ApplicationPage() {
-  const { application, myId, names } = useLoaderData<typeof applicationLoader>()
+  const { application, clients, myId, names } = useLoaderData<typeof applicationLoader>()
   const [searchParams] = useSearchParams()
+  const deletedClient = searchParams.get('clientDeleted')
 
   return (
     <>
@@ -28,6 +30,10 @@ export function ApplicationPage() {
         <output className={styles.saved}>
           {t('application.createdMessage', { name: application.name })}
         </output>
+      )}
+      {/* After deleting a client (see clientAction). */}
+      {deletedClient && (
+        <output className={styles.saved}>{t('client.deletedMessage', { clientId: deletedClient })}</output>
       )}
       <dl className={styles.details}>
         <dt>{t('application.code')}</dt>
@@ -48,6 +54,8 @@ export function ApplicationPage() {
       </dl>
 
       <ApplicationRenameForm application={application} />
+
+      <ApplicationClients application={application} clients={clients} />
 
       {/* Last: the action that stops the application's clients. */}
       <ApplicationActiveForm application={application} />
