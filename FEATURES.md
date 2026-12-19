@@ -50,7 +50,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       from the open applications), change the roles (`PUT`), revoke (`DELETE`, with
       confirmation). Handles `user.selfDeactivation`, `access.lastAdmin`, `access.exists` and
       `conflict.version`. Roles are free text (1–20 names, 1–50 characters each).
-- [ ] **Password reset:** on the user detail, the admin types a temporary password (12–128
+- [x] **Password reset:** on the user detail, the admin types a temporary password (12–128
       characters, with a confirmation field) and sends it (`PUT /users/{id}/password`); the
       fields are cleared, the password is never shown again, and the page explains the user
       must change it at the next login. Shows `passwordChangeRequired` on the user.
