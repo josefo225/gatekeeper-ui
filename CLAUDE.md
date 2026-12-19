@@ -239,8 +239,35 @@ linter enforces part of it; the rest is reviewed by hand.
 - Errors a page can't handle (404, 500) go to the route's `errorElement`, which translates
   them by code; errors the admin can fix (validation, 409, 422) are returned by the action and
   shown in the form.
-- The exact shape of loaders, actions and the `api` module is set by the *API module and
-  errors* feature and then followed by every page.
+- **The pattern every page follows** (set by the *API module and errors* feature):
+  - Loaders call `api.get<T>(path, { query, signal: request.signal })` and return the data; an
+    `ApiError` they throw goes to the route's `errorElement` (`ErrorPage`, translated, with the
+    error id).
+  - Actions read `FormData` and wrap the call in `runAction`, which returns
+    `{ status: 'saved', data }` or `{ status: 'error', error }` for errors the admin can act on
+    (`0` unreachable, `400`, `409`, `422`) and throws the rest to the `errorElement`. Because
+    the action *returns*, the router reloads the page's data after a `409` on its own.
+  - The form reads `useActionData<ActionResult<T>>()`: `<ErrorMessage error={…} />` for the
+    error, `<FieldError id=… error={error.fieldErrors.name} />` next to each input (with
+    `aria-describedby` and `aria-invalid`).
+
+  ```ts
+  export async function userLoader({ params, request }: LoaderFunctionArgs) {
+    return api.get<User>(`/users/${params.id}`, { signal: request.signal })
+  }
+
+  export async function userActiveAction({ params, request }: ActionFunctionArgs) {
+    const form = await request.formData()
+    return runAction(() =>
+      api.patch<User>(`/users/${params.id}/active`, {
+        active: form.get('active') === 'true',
+        version: Number(form.get('version')),
+      }),
+    )
+  }
+  ```
+- The `api` module handles `401` (one silent renewal and a retry, then the login) and `403`
+  (a renewal, so the layout shows "not an admin" if `ADMIN` is gone); pages don't.
 
 ### Performance
 
