@@ -5,7 +5,8 @@ const email = process.env.E2E_ADMIN_EMAIL ?? ''
 const password = process.env.E2E_ADMIN_PASSWORD ?? ''
 
 const gatekeeperLogin = 'http://localhost:8081/login'
-const appHome = 'http://localhost:5174/'
+// The landing page: the users waiting for access.
+const appHome = 'http://localhost:5174/users?hasAccess=false'
 
 test('an admin logs in through gatekeeper, stays logged in after a reload and logs out', async ({ page }) => {
   expect(email && password, 'Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD (a local admin account)').toBeTruthy()

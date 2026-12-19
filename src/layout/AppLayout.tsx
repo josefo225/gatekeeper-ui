@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLoaderData, useNavigation } from 'react-router'
 import { LoggedOutPage } from '../auth/LoggedOutPage.tsx'
 import { LogoutButton } from '../auth/LogoutButton.tsx'
 import { NotAdminPage } from '../auth/NotAdminPage.tsx'
@@ -6,10 +6,13 @@ import { useAuthUser } from '../auth/useAuthUser.ts'
 import { hasAdminRole } from '../auth/userManager.ts'
 import { t } from '../i18n/t.ts'
 import styles from './AppLayout.module.css'
+import type { layoutLoader } from './layoutLoader.ts'
 
-/** The frame of every page that needs a logged-in admin. */
+/** The frame of every page that needs a logged-in admin: header, navigation and <main>. */
 export function AppLayout() {
   const user = useAuthUser()
+  const { waitingCount } = useLoaderData<typeof layoutLoader>()
+  const navigation = useNavigation()
 
   if (!user) {
     return <LoggedOutPage />
@@ -21,12 +24,36 @@ export function AppLayout() {
 
   return (
     <>
+      <a href="#main" className={styles.skipLink}>
+        {t('nav.skip')}
+      </a>
       <header className={styles.header}>
         <span className={styles.appName}>{t('app.name')}</span>
-        <span>{user.profile.name ?? email}</span>
+        <nav aria-label={t('nav.label')} className={styles.nav}>
+          <NavLink to="/users" className={navLinkClass}>
+            {t('nav.users')}
+          </NavLink>
+          <NavLink to="/applications" className={navLinkClass}>
+            {t('nav.applications')}
+          </NavLink>
+          {waitingCount !== null && (
+            <Link to="/users?hasAccess=false" className={styles.navLink}>
+              {t('nav.waiting', { count: waitingCount })}
+            </Link>
+          )}
+        </nav>
+        <span className={styles.user}>{user.profile.name ?? email}</span>
         <LogoutButton />
       </header>
-      <Outlet />
+      {/* Announced by screen readers; the current page stays visible while the next one loads. */}
+      <output className={styles.loading}>{navigation.state === 'loading' ? t('app.loading') : ''}</output>
+      <main id="main" tabIndex={-1}>
+        <Outlet />
+      </main>
     </>
   )
+}
+
+function navLinkClass({ isActive }: { isActive: boolean }) {
+  return isActive ? `${styles.navLink} ${styles.active}` : styles.navLink
 }

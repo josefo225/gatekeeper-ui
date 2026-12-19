@@ -35,14 +35,15 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       `t(key, args)` and a message for every error and field code in INTEGRATION.md; shared
       pieces to show an error (with "Error id"), field errors next to inputs, and the
       `409` "changed elsewhere, reloaded" message. Unit tests.
-- [ ] **Layout and navigation:** header (app name, admin's name, logout), navigation between
+- [x] **Layout and navigation:** header (app name, admin's name, logout), navigation between
       *Users* and *Applications*, a "waiting for access" count or link, a not-found page,
       loading and empty states, a confirmation dialog for destructive actions. Simple and
       usable on a laptop screen; no mobile layout needed.
 - [ ] **Users list:** paged table (`GET /users`): name, email, active, applications with
       roles, "must change password"; filters `name`, `email`, `active`, and a *Waiting for
       access* view (`hasAccess=false`, the default landing page); sorting and paging (`page`,
-      `size`, `sort`) kept in the URL, so a reload or a link keeps the view.
+      `size`, `sort`) kept in the URL, so a reload or a link keeps the view. An empty state
+      (no users match, nobody waiting), moved here from *Layout and navigation*.
 - [ ] **User detail and access:** `GET /users/{id}`: details and audit fields (created,
       updated, by whom); deactivate / reactivate (`PATCH /active`, with confirmation); the
       grants: grant access to an application with roles (`POST /access`, application picked
@@ -57,7 +58,8 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       (code + name; code rules shown in the form and fixed after creation), rename (`PUT`, with
       version), close / reopen (`PATCH /active`, with a warning that closing stops every client
       of the app; `gatekeeper` can't be closed). Handles `application.codeTaken`,
-      `application.gatekeeperRequired`, `conflict.version`.
+      `application.gatekeeperRequired`, `conflict.version`. An empty state when no application
+      matches (shared with the users list's, extracted at this second use).
 - [ ] **Clients:** on the application page, its clients (`GET /applications/{code}/clients`);
       register (client id, name, 1–5 redirect URIs, 0–5 post-logout URIs, scopes with `openid`
       always on), edit (`PUT`: name, URIs, scopes), delete (`DELETE`, with a confirmation that
