@@ -42,8 +42,8 @@ describe('AppLayout', () => {
   it('shows how many users wait for access, with a link to them', async () => {
     const fetchMock = mockWaitingCount(3)
 
-    await renderLoggedInAt('/applications')
-    await screen.findByRole('heading', { level: 1, name: 'Applications' })
+    await renderLoggedInAt('/no-such-page')
+    await screen.findByRole('heading', { level: 1, name: 'Page not found' })
 
     const waiting = navigation().getByRole('link', { name: 'Waiting for access (3)' })
     expect(waiting).toHaveAttribute('href', '/users?hasAccess=false')
@@ -62,15 +62,16 @@ describe('AppLayout', () => {
         ? Promise.resolve(response)
         : new Promise((resolve) => pending.push(() => resolve(response)))
     })
-    await renderLoggedInAt('/applications')
-    await screen.findByRole('heading', { level: 1, name: 'Applications' })
+    // The not-found page loads nothing: only the count is requested at first.
+    await renderLoggedInAt('/no-such-page')
+    await screen.findByRole('heading', { level: 1, name: 'Page not found' })
     const status = screen.getByRole('status')
     expect(status).toHaveTextContent('')
 
     await userEvent.setup().click(navigation().getByRole('link', { name: 'Waiting for access (3)' }))
 
     expect(status).toHaveTextContent('Loading…')
-    expect(screen.getByRole('heading', { level: 1, name: 'Applications' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
     await vi.waitFor(() => expect(pending.length).toBeGreaterThan(0))
     pending.forEach((release) => release())
     expect(await screen.findByRole('heading', { level: 1, name: 'Waiting for access' })).toBeInTheDocument()

@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router'
 import { api, type Query } from '../api/api.ts'
 import type { Page } from '../api/types.ts'
-import { activeFilter } from './listParams.ts'
+import { activeFilter } from '../components/listParams.ts'
 import type { User } from './types.ts'
 
 /** The query parameters GET /users knows; the page's URL uses the same names and values. */

@@ -39,7 +39,8 @@ describe('routes: login and logout', () => {
     const fetchMock = mockWaitingCount(0)
     await logInAs(fakeUser({ roles: ['USER'], email: 'bob@example.com' }))
 
-    renderAt('/applications')
+    // A page that loads nothing of its own: the layout itself asks the API nothing.
+    renderAt('/no-such-page')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Not an admin' })).toBeInTheDocument()
     expect(screen.getByText(/bob@example\.com does not have the ADMIN role/)).toBeInTheDocument()

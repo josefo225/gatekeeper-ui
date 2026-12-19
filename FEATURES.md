@@ -73,12 +73,15 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
         an inactive user's name.
       - Name and email's Save enabled only once a value changes.
       - A "created" message on a new user's page.
-- [ ] **Applications:** paged list (`GET /applications`, filters `name`, `active`), create
+- [x] **Applications:** paged list (`GET /applications`, filters `name`, `active`), create
       (code + name; code rules shown in the form and fixed after creation), rename (`PUT`, with
       version), close / reopen (`PATCH /active`, with a warning that closing stops every client
       of the app; `gatekeeper` can't be closed). Handles `application.codeTaken`,
       `application.gatekeeperRequired`, `conflict.version`. An empty state when no application
-      matches (shared with the users list's, extracted at this second use).
+      matches (shared with the users list's, extracted at this second use, with the sort
+      headers, paging and list parameters). Same standards as the users pages: status filter
+      reloading at once and defaulting to *Open only*, back links, tab titles, Save enabled
+      only after a change.
 - [ ] **Clients:** on the application page, its clients (`GET /applications/{code}/clients`);
       register (client id, name, 1–5 redirect URIs, 0–5 post-logout URIs, scopes with `openid`
       always on), edit (`PUT`: name, URIs, scopes), delete (`DELETE`, with a confirmation that

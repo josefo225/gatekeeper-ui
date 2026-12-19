@@ -1,7 +1,7 @@
 import { Form, Link, useSearchParams, useSubmit } from 'react-router'
+import { activeFilter } from '../components/listParams.ts'
+import styles from '../components/ListPage.module.css'
 import { t } from '../i18n/t.ts'
-import { activeFilter } from './listParams.ts'
-import styles from './UsersPage.module.css'
 
 type UserFiltersProps = {
   /** The "waiting for access" view: kept when searching and clearing. */

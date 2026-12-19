@@ -1,9 +1,11 @@
 import { Link, useLoaderData, useLocation, useSearchParams } from 'react-router'
-import type { Page } from '../api/types.ts'
 import { backState } from '../components/backTo.ts'
+import { EmptyState } from '../components/EmptyState.tsx'
+import { activeFilter } from '../components/listParams.ts'
+import listStyles from '../components/ListPage.module.css'
+import { Pagination } from '../components/Pagination.tsx'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
-import { activeFilter, withParams } from './listParams.ts'
 import { UserFilters } from './UserFilters.tsx'
 import { UserTable } from './UserTable.tsx'
 import type { usersLoader } from './usersLoader.ts'
@@ -23,7 +25,7 @@ export function UsersPage() {
   return (
     <>
       <title>{pageTitle(title)}</title>
-      <div className={styles.titleRow}>
+      <div className={listStyles.titleRow}>
         <h1>{title}</h1>
         <Link to="/users/new" state={backState(location)}>
           {t('users.new')}
@@ -42,41 +44,9 @@ export function UsersPage() {
       {users.content.length > 0 ? (
         <UserTable users={users.content} title={title} />
       ) : (
-        <p className={styles.empty}>
-          {waiting && !filtered ? t('users.empty.waiting') : t('users.empty.filtered')}
-        </p>
+        <EmptyState text={waiting && !filtered ? t('users.empty.waiting') : t('users.empty.filtered')} />
       )}
       <Pagination page={users.page} />
     </>
-  )
-}
-
-type PaginationProps = {
-  page: Page<unknown>['page']
-}
-
-function Pagination({ page }: PaginationProps) {
-  const [searchParams] = useSearchParams()
-  if (page.totalElements === 0) {
-    return null
-  }
-  return (
-    <nav aria-label={t('pagination.label')} className={styles.pagination}>
-      <span>
-        {t('pagination.status', {
-          page: page.number + 1,
-          pages: page.totalPages,
-          total: page.totalElements,
-        })}
-      </span>
-      {page.number > 0 && (
-        <Link to={withParams(searchParams, { page: String(page.number - 1) })}>
-          {t('pagination.previous')}
-        </Link>
-      )}
-      {page.number + 1 < page.totalPages && (
-        <Link to={withParams(searchParams, { page: String(page.number + 1) })}>{t('pagination.next')}</Link>
-      )}
-    </nav>
   )
 }

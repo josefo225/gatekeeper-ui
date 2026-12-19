@@ -1,8 +1,9 @@
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { backState } from '../components/backTo.ts'
+import listStyles from '../components/ListPage.module.css'
+import { SortHeader } from '../components/SortHeader.tsx'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
-import { currentSort, withParams } from './listParams.ts'
 import type { User } from './types.ts'
 import styles from './UsersPage.module.css'
 
@@ -12,18 +13,21 @@ type UserTableProps = {
   title: string
 }
 
+/** The API's default sort for users. */
+const DEFAULT_SORT = 'name'
+
 export function UserTable({ users, title }: UserTableProps) {
   const location = useLocation()
   return (
     <table aria-label={title}>
       <thead>
         <tr>
-          <SortHeader property="name" label={t('users.column.name')} />
-          <SortHeader property="email" label={t('users.column.email')} />
+          <SortHeader property="name" label={t('users.column.name')} defaultProperty={DEFAULT_SORT} />
+          <SortHeader property="email" label={t('users.column.email')} defaultProperty={DEFAULT_SORT} />
           <th scope="col">{t('users.column.status')}</th>
           <th scope="col">{t('users.column.applications')}</th>
           <th scope="col">{t('users.column.mustChangePassword')}</th>
-          <SortHeader property="createdAt" label={t('users.column.created')} />
+          <SortHeader property="createdAt" label={t('users.column.created')} defaultProperty={DEFAULT_SORT} />
         </tr>
       </thead>
       <tbody>
@@ -39,7 +43,7 @@ export function UserTable({ users, title }: UserTableProps) {
               {user.active ? (
                 t('users.active')
               ) : (
-                <span className={styles.inactive}>{t('users.inactive')}</span>
+                <span className={listStyles.inactive}>{t('users.inactive')}</span>
               )}
             </td>
             <td>
@@ -63,27 +67,5 @@ export function UserTable({ users, title }: UserTableProps) {
         ))}
       </tbody>
     </table>
-  )
-}
-
-type SortHeaderProps = {
-  property: string
-  label: string
-}
-
-/** A column header that sorts by its property; a second click reverses the order. */
-function SortHeader({ property, label }: SortHeaderProps) {
-  const [searchParams] = useSearchParams()
-  const sort = currentSort(searchParams, 'name')
-  const sorted = sort.property === property
-  const next = sorted && sort.direction === 'asc' ? 'desc' : 'asc'
-
-  return (
-    <th scope="col" aria-sort={sorted ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}>
-      <Link to={withParams(searchParams, { sort: `${property},${next}`, page: null })}>
-        {label}
-        {sorted && <span aria-hidden="true">{sort.direction === 'asc' ? ' ▲' : ' ▼'}</span>}
-      </Link>
-    </th>
   )
 }
