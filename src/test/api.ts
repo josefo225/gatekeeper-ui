@@ -25,3 +25,21 @@ export function mockApi(answer: (url: URL) => unknown) {
     .spyOn(globalThis, 'fetch')
     .mockImplementation(async (input) => jsonResponse(200, answer(new URL(String(input)))))
 }
+
+export type ApiRequest = { method: string; url: URL; body: unknown }
+
+/**
+ * Answers each API call with what `answer` gives for it: a Response as it is, anything else as
+ * JSON with status 200. Also returns every request seen, to check what was sent.
+ */
+export function mockApiRequests(answer: (request: ApiRequest) => unknown) {
+  const requests: ApiRequest[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    const request = { method: init?.method ?? 'GET', url: new URL(String(input)), body }
+    requests.push(request)
+    const result = answer(request)
+    return result instanceof Response ? result : jsonResponse(200, result)
+  })
+  return requests
+}
