@@ -46,6 +46,25 @@ h2 {
   margin: 1rem 0;
 }
 
+.uris {
+  min-width: 24rem;
+  font-family: inherit;
+}
+
+.scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.uriList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .field {
   display: flex;
   flex-direction: column;

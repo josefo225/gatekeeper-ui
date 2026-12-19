@@ -196,8 +196,8 @@ describe('UsersPage', () => {
     await userEvent.setup().click(screen.getByRole('link', { name: 'Clear filters' }))
 
     await vi.waitFor(() => expect(router.state.location.search).toBe('?hasAccess=false'))
-    // The form is a new one for the new URL, with empty fields.
-    expect(screen.getByRole('searchbox', { name: 'Name' })).toHaveValue('')
+    // The form is a new one for the new URL, with empty fields (once React has drawn it).
+    await vi.waitFor(() => expect(screen.getByRole('searchbox', { name: 'Name' })).toHaveValue(''))
   })
 
   it('sorts by a column and reverses the order on a second click', async () => {
@@ -209,11 +209,16 @@ describe('UsersPage', () => {
 
     await user.click(screen.getByRole('link', { name: 'Email' }))
     await vi.waitFor(() => expect(router.state.location.search).toBe('?sort=email%2Casc'))
-    expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute('aria-sort', 'ascending')
+    // The router's address changes just before React draws the page: wait for the page too.
+    await vi.waitFor(() =>
+      expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute('aria-sort', 'ascending'),
+    )
 
     await user.click(screen.getByRole('link', { name: 'Email' }))
     await vi.waitFor(() => expect(router.state.location.search).toBe('?sort=email%2Cdesc'))
-    expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute('aria-sort', 'descending')
+    await vi.waitFor(() =>
+      expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute('aria-sort', 'descending'),
+    )
   })
 
   it('pages through the list, keeping the filters', async () => {

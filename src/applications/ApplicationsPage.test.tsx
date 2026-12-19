@@ -35,6 +35,7 @@ async function renderApplicationsAt(path: string, page = applicationsPage([gatek
   mockApi((url) => {
     if (isWaitingCount(url)) return pageOf(0)
     if (url.pathname.endsWith('/applications/gatekeeper')) return gatekeeper
+    if (url.pathname.endsWith('/applications/gatekeeper/clients')) return []
     listRequests.push(url)
     return page
   })
