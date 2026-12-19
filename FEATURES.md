@@ -29,7 +29,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       otherwise); "not an admin" page when `roles` lacks `ADMIN`; renewal failure → logged out;
       admin's name and logout in the header. Playwright check of login, reload and logout
       against the local gatekeeper.
-- [ ] **API module and errors:** `fetch` wrapper (base URL, bearer token, `X-Request-Id`,
+- [x] **API module and errors:** `fetch` wrapper (base URL, bearer token, `X-Request-Id`,
       JSON, `ApiError` with status, `code`, `args`, field `errors`, `requestId`); `401` → one
       silent renew and retry, then login; `403` → "not an admin"; translation files with
       `t(key, args)` and a message for every error and field code in INTEGRATION.md; shared
