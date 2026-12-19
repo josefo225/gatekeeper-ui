@@ -5,7 +5,7 @@ import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it, vi } from 'vitest'
 import { userManager } from './auth/userManager.ts'
 import { routes } from './routes.tsx'
-import { mockWaitingCount } from './test/api.ts'
+import { jsonResponse, mockWaitingCount } from './test/api.ts'
 import { fakeUser, logInAs } from './test/auth.ts'
 
 function renderAt(path: string) {
@@ -39,13 +39,26 @@ describe('routes: login and logout', () => {
     const fetchMock = mockWaitingCount(0)
     await logInAs(fakeUser({ roles: ['USER'], email: 'bob@example.com' }))
 
-    renderAt('/users')
+    renderAt('/applications')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Not an admin' })).toBeInTheDocument()
     expect(screen.getByText(/bob@example\.com does not have the ADMIN role/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('shows "not an admin" when the API refuses a page (403)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      jsonResponse(403, { code: 'auth.forbidden', requestId: 'req-403' }),
+    )
+    vi.spyOn(userManager, 'signinSilent').mockResolvedValue(fakeUser({ roles: ['USER'] }))
+    await logInAs(fakeUser({ roles: ['USER'], email: 'bob@example.com' }))
+
+    renderAt('/users')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not an admin' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
   })
 
   it('logs out through gatekeeper', async () => {
