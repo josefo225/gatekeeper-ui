@@ -74,6 +74,13 @@ port, client id, backend contract, roles and pages).
   use `npm ci`. Upgrading a library to a new **major** version is its own feature in
   `FEATURES.md` (read its migration guide first); minor and patch updates can go with any
   feature, with the owner's approval.
+- **Keep the local Docker deployment current.** After every finished feature, rebuild and
+  restart the app's container (`docker compose up -d --build`), check that it answers on a
+  deep link (`curl` a page path: 200), and tell the owner it is updated. The container and
+  `npm run dev` share the dev port (5174): before starting the dev server for a feature's
+  browser check, stop the container (`docker compose stop`); once the dev server is stopped
+  and the port is free, bring the container back with `--build`. Never leave both trying to
+  use the port.
 - **Temporary fixes are hardcoded** with a `TEMPORARY:` comment that explains what replaces
   them and when. Environment variables are only for settings that will stay.
 
@@ -477,11 +484,13 @@ The same for every frontend (gatekeeper-ui's files are the reference to copy):
 ## Finishing a feature
 
 1. `npm run lint`, `npm run test` and `npm run build` pass.
-2. Run the app (`npm run dev`) against the local gatekeeper and check the feature in the
-   browser, including the error cases (validation, 409, 422, 403). Delete any test data
-   afterwards.
+2. Run the app (`npm run dev`, after `docker compose stop`) against the local gatekeeper and
+   check the feature in the browser, including the error cases (validation, 409, 422, 403).
+   Delete any test data afterwards.
 3. Update [README.md](README.md) (*Deploy*) if the feature adds a setting or a registration.
 4. Mark the feature `[x]` in [FEATURES.md](FEATURES.md).
+5. **Update the local Docker deployment:** stop the dev server and confirm the port is free,
+   then `docker compose up -d --build`, check a deep link answers 200, and tell the owner.
 
 ## Starting a new frontend project
 
