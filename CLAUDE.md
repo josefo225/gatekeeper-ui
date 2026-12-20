@@ -94,6 +94,11 @@ UI is web only):
   tests; Playwright (its own Chromium, see *Testing*) for the login flow in a real browser.
 - **Lint:** oxlint (the linter Vite's template ships; much faster than ESLint, same rules) with
   the `react` (includes the hooks rules), `jsx-a11y` and `vitest` plugins. **Format:** Prettier.
+- **Deployment:** static files. A two-stage `Dockerfile` (`node` LTS alpine builds, then
+  `nginxinc/nginx-unprivileged:stable-alpine` serves `dist/` as non-root on 8080, with the SPA
+  fallback, cache rules and security headers/CSP in `nginx/default.conf.template`).
+  `compose.yaml` runs that image locally on port 5174. Settings are build arguments. Changes
+  to them go in README *Deploy*.
 - **React Compiler:** not enabled (Vite's template leaves it off because it slows dev and
   build). Reconsider only if the app gets measurably slow.
 

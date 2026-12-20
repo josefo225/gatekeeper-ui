@@ -1,0 +1,20 @@
+# The built admin UI (production image), run locally against the local gatekeeper
+# (gatekeeper-be's compose.yaml or bootRun on http://localhost:8081). See README, Deploy.
+#
+#   docker compose up --build    # http://localhost:5174
+#
+# Port 5174, so the local client registration (redirect URIs) and gatekeeper's local CORS
+# origin work unchanged. Stop `npm run dev` first (same port).
+name: gatekeeper-ui
+
+services:
+  admin-ui:
+    build:
+      context: .
+      args:
+        # The browser calls gatekeeper directly, so it is the host's address, not a service name.
+        VITE_GATEKEEPER_URL: http://localhost:8081
+        VITE_CLIENT_ID: gatekeeper-admin
+    ports:
+      # Only reachable from this machine.
+      - '127.0.0.1:5174:8080'

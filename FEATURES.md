@@ -95,7 +95,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       spacing, buttons (primary, secondary, danger), inputs, tables, dialogs, messages and the
       header, in plain CSS (global variables for the colors and sizes; no component library).
       Keeps the contrast and visible focus that accessibility needs.
-- [ ] **README and deployment guide:** complete *Deploy* section: production build
+- [x] **README and deployment guide:** complete *Deploy* section: production build
       (`npm run build`, static files in `dist/`), the environment variables at build time, how
       to serve it (any static host, with every route falling back to `index.html`), HTTPS, a
       Content-Security-Policy, the production client registration in gatekeeper (redirect URIs)
