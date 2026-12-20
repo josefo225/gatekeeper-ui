@@ -8,7 +8,8 @@ import type { newUserAction } from './newUserAction.ts'
 import { takeTemporaryPassword } from './temporaryPassword.ts'
 import { TemporaryPasswordFields } from './TemporaryPasswordFields.tsx'
 import { UserFields } from './UserFields.tsx'
-import styles from './UserPage.module.css'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 
 /**
  * Creates a user with a temporary password. Only the password fields are cleared after
@@ -42,14 +43,15 @@ export function NewUserPage() {
       <title>{pageTitle(t('newUser.title'), t('users.title'))}</title>
       <BackLink to="/users" label={t('users.back')} />
       <h1>{t('newUser.title')}</h1>
-      <p id={hintId} className={styles.hint}>
+      <p id={hintId} className={page.hint}>
         {t('newUser.hint')}
       </p>
-      <form onSubmit={handleSubmit} className={styles.stackedForm}>
+      <form onSubmit={handleSubmit} className={page.stackedForm}>
         <UserFields errors={errors} />
         <TemporaryPasswordFields mismatch={mismatch} error={errors.temporaryPassword} hintId={hintId} />
         <div>
           <button type="submit" disabled={navigation.state !== 'idle'}>
+            <Icon name="plus" />
             {t('newUser.submit')}
           </button>
         </div>

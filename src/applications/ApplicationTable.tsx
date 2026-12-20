@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router'
+import { Badge } from '../components/Badge.tsx'
 import { backState } from '../components/backTo.ts'
-import listStyles from '../components/ListPage.module.css'
 import { SortHeader } from '../components/SortHeader.tsx'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
@@ -42,9 +42,9 @@ export function ApplicationTable({ applications, title }: ApplicationTableProps)
             <td>{application.name}</td>
             <td>
               {application.active ? (
-                t('applications.open')
+                <Badge tone="success">{t('applications.open')}</Badge>
               ) : (
-                <span className={listStyles.inactive}>{t('applications.closed')}</span>
+                <Badge tone="neutral">{t('applications.closed')}</Badge>
               )}
             </td>
             <td>

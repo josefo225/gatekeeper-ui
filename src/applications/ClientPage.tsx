@@ -3,7 +3,7 @@ import { BackLink } from '../components/BackLink.tsx'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
 import { ClientDeleteForm } from './ClientDeleteForm.tsx'
 import { ClientEditForm } from './ClientEditForm.tsx'
 import type { clientLoader } from './clientLoader.ts'
@@ -23,9 +23,9 @@ export function ClientPage() {
       <h1>{client.name}</h1>
       {/* After registering the client (see newClientAction). */}
       {searchParams.has('created') && (
-        <output className={styles.saved}>{t('client.createdMessage', { clientId: client.clientId })}</output>
+        <output className={page.saved}>{t('client.createdMessage', { clientId: client.clientId })}</output>
       )}
-      <dl className={styles.details}>
+      <dl className={page.details}>
         <dt>{t('client.clientId')}</dt>
         <dd>{client.clientId}</dd>
         <dt>{t('client.application')}</dt>

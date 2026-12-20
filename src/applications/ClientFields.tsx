@@ -2,6 +2,7 @@ import { useId } from 'react'
 import type { ApiFieldError } from '../api/ApiError.ts'
 import { FieldError } from '../components/FieldError.tsx'
 import { t } from '../i18n/t.ts'
+import page from '../components/Page.module.css'
 import styles from './ApplicationPage.module.css'
 import { listFieldError } from './clientForm.ts'
 import type { Client } from './types.ts'
@@ -33,7 +34,7 @@ export function ClientFields({ errors, initial }: ClientFieldsProps) {
 
   return (
     <>
-      <div className={styles.field}>
+      <div className={page.field}>
         <label htmlFor={ids.name}>{t('client.name')}</label>
         <input
           id={ids.name}
@@ -47,10 +48,10 @@ export function ClientFields({ errors, initial }: ClientFieldsProps) {
         />
         <FieldError id={ids.nameError} error={nameError} />
       </div>
-      <p id={ids.uriHint} className={styles.hint}>
+      <p id={ids.uriHint} className={page.hint}>
         {t('client.uriHint')}
       </p>
-      <div className={styles.field}>
+      <div className={page.field}>
         <label htmlFor={ids.redirect}>{t('client.redirectUris')}</label>
         <textarea
           id={ids.redirect}
@@ -65,7 +66,7 @@ export function ClientFields({ errors, initial }: ClientFieldsProps) {
         />
         <FieldError id={ids.redirectError} error={redirectError} />
       </div>
-      <div className={styles.field}>
+      <div className={page.field}>
         <label htmlFor={ids.postLogout}>{t('client.postLogoutRedirectUris')}</label>
         <textarea
           id={ids.postLogout}

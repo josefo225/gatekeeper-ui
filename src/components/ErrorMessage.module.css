@@ -1,10 +1,18 @@
 .error {
-  margin: 1rem 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid #cf222e;
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  background-color: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
   border-left-width: 4px;
-  border-radius: 4px;
-  background-color: #fff5f5;
+  border-radius: var(--radius-sm);
+}
+
+.icon {
+  margin-top: 0.15rem;
+  color: var(--color-danger);
 }
 
 .error p {
@@ -12,7 +20,7 @@
 }
 
 .requestId {
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  color: #59636e;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }

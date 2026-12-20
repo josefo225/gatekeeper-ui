@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react'
 import { t } from '../i18n/t.ts'
 import styles from './ConfirmButton.module.css'
+import { Icon, type IconName } from './Icon.tsx'
 
 type ConfirmButtonProps = {
   /** The button's text, e.g. "Deactivate". */
@@ -14,6 +15,8 @@ type ConfirmButtonProps = {
   /** Called after the admin confirms; the page submits its action here. */
   onConfirm: () => void
   disabled?: boolean
+  /** A decorative icon before the label (the text still says what it does). */
+  icon?: IconName
 }
 
 /**
@@ -27,6 +30,7 @@ export function ConfirmButton({
   confirmLabel,
   onConfirm,
   disabled,
+  icon,
 }: ConfirmButtonProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -44,16 +48,21 @@ export function ConfirmButton({
         disabled={disabled}
         onClick={() => dialogRef.current?.showModal()}
       >
+        {icon && <Icon name={icon} />}
         {label}
       </button>
       <dialog ref={dialogRef} aria-labelledby={titleId} className={styles.dialog}>
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId}>
+          <Icon name="alert" />
+          {title}
+        </h2>
         <p>{message}</p>
         <div className={styles.actions}>
           <button type="button" onClick={() => dialogRef.current?.close()}>
             {t('dialog.cancel')}
           </button>
           <button type="button" className={styles.danger} onClick={handleConfirm}>
+            {icon && <Icon name={icon} />}
             {confirmLabel}
           </button>
         </div>

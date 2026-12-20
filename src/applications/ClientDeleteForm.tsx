@@ -3,7 +3,8 @@ import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { config } from '../config.ts'
 import { t } from '../i18n/t.ts'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 import type { clientAction } from './clientAction.ts'
 import type { Client } from './types.ts'
 
@@ -18,11 +19,15 @@ export function ClientDeleteForm({ client }: ClientDeleteFormProps) {
   const result = fetcher.data
 
   return (
-    <section aria-labelledby={`${client.clientId}-delete`}>
-      <h2 id={`${client.clientId}-delete`}>{t('client.delete.title')}</h2>
-      {isMine && <p className={styles.hint}>{t('client.delete.mine')}</p>}
+    <section aria-labelledby={`${client.clientId}-delete`} className={`${page.card} ${page.dangerZone}`}>
+      <h2 id={`${client.clientId}-delete`}>
+        <Icon name="trash" />
+        {t('client.delete.title')}
+      </h2>
+      {isMine && <p className={page.hint}>{t('client.delete.mine')}</p>}
       <ConfirmButton
         label={t('client.delete')}
+        icon="trash"
         title={t('client.delete.confirmTitle', { clientId: client.clientId })}
         message={
           isMine

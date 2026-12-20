@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { ApiFieldError } from '../api/ApiError.ts'
 import { FieldError } from '../components/FieldError.tsx'
 import { t } from '../i18n/t.ts'
-import styles from './UserPage.module.css'
+import page from '../components/Page.module.css'
 
 type UserFieldsProps = {
   /** The API's field errors (`email`, `name`). */
@@ -17,7 +17,7 @@ export function UserFields({ errors, initial }: UserFieldsProps) {
 
   return (
     <>
-      <div className={styles.field}>
+      <div className={page.field}>
         <label htmlFor={ids.email}>{t('user.email')}</label>
         <input
           id={ids.email}
@@ -32,7 +32,7 @@ export function UserFields({ errors, initial }: UserFieldsProps) {
         />
         <FieldError id={ids.emailError} error={errors.email} />
       </div>
-      <div className={styles.field}>
+      <div className={page.field}>
         <label htmlFor={ids.name}>{t('user.name')}</label>
         <input
           id={ids.name}

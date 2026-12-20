@@ -1,22 +1,9 @@
 .field {
   min-width: 14rem;
-  background-color: #f6f8fa;
 }
 
 .dialog {
   width: 24rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
-}
-
-.dialog::backdrop {
-  background-color: rgb(31 35 40 / 50%);
-}
-
-.dialog h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.25rem;
 }
 
 .roles {
@@ -30,7 +17,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.25rem 0;
-  border-bottom: 1px solid #d0d7de;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .add {
@@ -46,7 +33,7 @@
 .hint {
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
-  color: #59636e;
+  color: var(--color-text-muted);
 }
 
 .actions {

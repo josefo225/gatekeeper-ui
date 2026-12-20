@@ -2,6 +2,7 @@ import { Form, Link, useSearchParams, useSubmit } from 'react-router'
 import { activeFilter } from '../components/listParams.ts'
 import styles from '../components/ListPage.module.css'
 import { t } from '../i18n/t.ts'
+import { Icon } from '../components/Icon.tsx'
 
 type UserFiltersProps = {
   /** The "waiting for access" view: kept when searching and clearing. */
@@ -42,7 +43,10 @@ export function UserFilters({ waiting }: UserFiltersProps) {
             <option value="any">{t('users.filter.any')}</option>
           </select>
         </label>
-        <button type="submit">{t('users.search')}</button>
+        <button type="submit">
+          <Icon name="search" />
+          {t('users.search')}
+        </button>
         <Link to={waiting ? '/users?hasAccess=false' : '/users'}>{t('users.clear')}</Link>
       </Form>
     </search>

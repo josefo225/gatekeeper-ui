@@ -91,7 +91,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
       client (back link, tab title, Save enabled only after a change); no register link while
       the application is closed. Also made three users-list tests wait for the page to be
       drawn (they failed now and then on busy runs).
-- [ ] **Visual style:** a consistent look for the whole interface: colors, typography,
+- [x] **Visual style:** a consistent look for the whole interface: colors, typography,
       spacing, buttons (primary, secondary, danger), inputs, tables, dialogs, messages and the
       header, in plain CSS (global variables for the colors and sizes; no component library).
       Keeps the contrast and visible focus that accessibility needs.

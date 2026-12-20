@@ -5,7 +5,8 @@ import { t } from '../i18n/t.ts'
 import type { User } from './types.ts'
 import type { userAction } from './userAction.ts'
 import { UserFields } from './UserFields.tsx'
-import styles from './UserPage.module.css'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 
 type UserEditFormProps = {
   user: User
@@ -29,20 +30,24 @@ export function UserEditForm({ user }: UserEditFormProps) {
   }
 
   return (
-    <section aria-labelledby={`${user.id}-edit`}>
-      <h2 id={`${user.id}-edit`}>{t('edit.title')}</h2>
-      <p className={styles.hint}>{t('edit.hint')}</p>
+    <section aria-labelledby={`${user.id}-edit`} className={page.card}>
+      <h2 id={`${user.id}-edit`}>
+        <Icon name="edit" />
+        {t('edit.title')}
+      </h2>
+      <p className={page.hint}>{t('edit.hint')}</p>
       {/* A new version (saved here or elsewhere) shows the user's values as they are now. */}
-      <fetcher.Form method="post" key={user.version} onChange={handleChange} className={styles.grantForm}>
+      <fetcher.Form method="post" key={user.version} onChange={handleChange} className={page.inlineForm}>
         <input type="hidden" name="intent" value="edit" />
         <input type="hidden" name="version" value={user.version} />
         <UserFields errors={errors} initial={user} />
         <button type="submit" disabled={!changed || fetcher.state !== 'idle'}>
+          <Icon name="save" />
           {t('edit.submit')}
         </button>
       </fetcher.Form>
       {result?.status === 'error' && <ErrorMessage error={result.error} />}
-      {result?.status === 'saved' && <output className={styles.saved}>{t('edit.saved')}</output>}
+      {result?.status === 'saved' && <output className={page.saved}>{t('edit.saved')}</output>}
     </section>
   )
 }

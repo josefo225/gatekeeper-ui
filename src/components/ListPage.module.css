@@ -18,16 +18,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.875rem;
-}
-
-.inactive {
-  color: #59636e;
+  font-size: var(--font-size-sm);
 }
 
 .empty {
   padding: 1.5rem 0;
-  color: #59636e;
+  color: var(--color-text-muted);
 }
 
 .pagination {

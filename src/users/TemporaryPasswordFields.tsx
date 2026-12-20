@@ -3,7 +3,7 @@ import type { ApiFieldError } from '../api/ApiError.ts'
 import { FieldError } from '../components/FieldError.tsx'
 import fieldErrorStyles from '../components/FieldError.module.css'
 import { t } from '../i18n/t.ts'
-import styles from './UserPage.module.css'
+import page from '../components/Page.module.css'
 
 type TemporaryPasswordFieldsProps = {
   /** The two passwords typed last time were not the same. */
@@ -24,7 +24,7 @@ export function TemporaryPasswordFields({ mismatch, error, hintId }: TemporaryPa
 
   return (
     <>
-      <div className={styles.field}>
+      <div className={page.field}>
         <label htmlFor={ids.password}>{t('password.new')}</label>
         <input
           id={ids.password}
@@ -39,7 +39,7 @@ export function TemporaryPasswordFields({ mismatch, error, hintId }: TemporaryPa
         />
         <FieldError id={ids.passwordError} error={error} />
       </div>
-      <div className={styles.field}>
+      <div className={page.field}>
         <label htmlFor={ids.confirm}>{t('password.confirm')}</label>
         <input
           id={ids.confirm}

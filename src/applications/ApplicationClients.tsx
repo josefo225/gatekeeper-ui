@@ -2,6 +2,8 @@ import { Link, useLocation } from 'react-router'
 import { backState } from '../components/backTo.ts'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { t } from '../i18n/t.ts'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 import styles from './ApplicationPage.module.css'
 import type { Application, Client } from './types.ts'
 
@@ -17,16 +19,20 @@ export function ApplicationClients({ application, clients }: ApplicationClientsP
   const headingId = `${application.code}-clients`
 
   return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId}>{t('clients.title')}</h2>
+    <section aria-labelledby={headingId} className={page.card}>
+      <h2 id={headingId}>
+        <Icon name="gate" />
+        {t('clients.title')}
+      </h2>
       {application.active ? (
         <p>
-          <Link to={`${path}/new`} state={backState(location)}>
+          <Link to={`${path}/new`} state={backState(location)} className={page.actionLink}>
+            <Icon name="plus" />
             {t('clients.register')}
           </Link>
         </p>
       ) : (
-        <p className={styles.hint}>{t('clients.closed')}</p>
+        <p className={page.hint}>{t('clients.closed')}</p>
       )}
       {clients.length === 0 ? (
         <EmptyState text={t('clients.none')} />

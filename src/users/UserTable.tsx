@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router'
+import { Badge } from '../components/Badge.tsx'
 import { backState } from '../components/backTo.ts'
-import listStyles from '../components/ListPage.module.css'
 import { SortHeader } from '../components/SortHeader.tsx'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
@@ -41,9 +41,9 @@ export function UserTable({ users, title }: UserTableProps) {
             <td>{user.email}</td>
             <td>
               {user.active ? (
-                t('users.active')
+                <Badge tone="success">{t('users.active')}</Badge>
               ) : (
-                <span className={listStyles.inactive}>{t('users.inactive')}</span>
+                <Badge tone="neutral">{t('users.inactive')}</Badge>
               )}
             </td>
             <td>
@@ -59,7 +59,7 @@ export function UserTable({ users, title }: UserTableProps) {
                 t('users.noAccess')
               )}
             </td>
-            <td>{user.passwordChangeRequired ? t('users.yes') : ''}</td>
+            <td>{user.passwordChangeRequired && <Badge tone="warning">{t('users.yes')}</Badge>}</td>
             <td>
               <time dateTime={user.createdAt}>{formatDateTime(user.createdAt)}</time>
             </td>
