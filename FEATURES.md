@@ -123,6 +123,10 @@ Several need a gatekeeper-be feature first.
       of the failures).
 - [ ] **Role suggestions:** suggest role names already used in an application when granting
       access (still free text). Needs the roles in use from the API.
+- [x] **Frontend playbook:** CLAUDE.md as the template for the owner's other React frontends:
+      what is generic and what is *(gatekeeper-ui only)*, the gaps in login, data loading and
+      page standards, the pitfalls already hit, the deployment pattern, local tooling notes,
+      working in the backend's repository, and a *Starting a new frontend project* checklist.
 
 ## Not planned
 
