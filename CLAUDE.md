@@ -9,6 +9,12 @@ It is a **client of the `gatekeeper` application**: it logs in through gatekeepe
 page (authorization code + PKCE) and calls gatekeeper's admin API (`/api/v1/**`) with the
 access token. It never shows a login form and never handles a user's own password.
 
+**This file is also the template for the owner's other React frontends** (web apps that log in
+through gatekeeper and call their own backend). Copy it to a new project and follow
+*Starting a new frontend project* at the end. Everything applies to every frontend except
+what is marked *(gatekeeper-ui only)*: replace those parts with the new app's own (its name,
+port, client id, backend contract, roles and pages).
+
 ## Main principles (always apply)
 
 1. **Keep it simple.** Before proposing any solution, check it against this principle first.
@@ -47,6 +53,12 @@ access token. It never shows a login form and never handles a user's own passwor
   that calls the API (endpoints, shapes, error codes, rules). This repository never changes
   the backend. If the UI needs something the API doesn't offer (an endpoint, a field, a
   setting), stop and tell the owner: it becomes a gatekeeper-be feature first.
+- **Backend work happens in the backend's repository.** When the owner asks for a change in
+  the backend (like the *Pages style* of gatekeeper's login pages), do it in that repository,
+  following **its** CLAUDE.md: its own branch from its `main`, its FEATURES.md, its checks and
+  its PR. Never put backend files on this repository's branch. Read its rules first: they
+  differ (e.g. gatekeeper-be uses tabs and CRLF files, and rebuilds its Docker container
+  when a PR is asked for).
 - **Registrations are data, not configuration.** The admin UI's client, applications, users
   and grants are created through gatekeeper's admin API (from Postman until this UI can do it),
   never by editing gatekeeper's config or SQL, and never with per-item scripts.
@@ -62,6 +74,13 @@ access token. It never shows a login form and never handles a user's own passwor
   use `npm ci`. Upgrading a library to a new **major** version is its own feature in
   `FEATURES.md` (read its migration guide first); minor and patch updates can go with any
   feature, with the owner's approval.
+- **Keep the local Docker deployment current.** After every finished feature, rebuild and
+  restart the app's container (`docker compose up -d --build`), check that it answers on a
+  deep link (`curl` a page path: 200), and tell the owner it is updated. The container and
+  `npm run dev` share the dev port (5174): before starting the dev server for a feature's
+  browser check, stop the container (`docker compose stop`); once the dev server is stopped
+  and the port is free, bring the container back with `--build`. Never leave both trying to
+  use the port.
 - **Temporary fixes are hardcoded** with a `TEMPORARY:` comment that explains what replaces
   them and when. Environment variables are only for settings that will stay.
 
@@ -130,8 +149,19 @@ Follow *Login flow (web apps)* and *React setup* in `../gatekeeper-be/INTEGRATIO
 - **Tokens only in memory** (`InMemoryWebStorage`), never `localStorage` or `sessionStorage`.
   After a page reload, `signinRedirect()` again: gatekeeper's session brings the admin back
   without the password.
-- **Admin only:** the UI checks the access token's `roles` contains `ADMIN` and otherwise shows
-  "not an admin" with a logout button. This is only for display: the API enforces it (403).
+- **Silent renewal uses the refresh token** gatekeeper gives public clients (rotated on every
+  use): no iframe and no `silent_redirect_uri`, so the CSP needs no `frame-src`. If the
+  renewal fails, the user is logged out (the "logged out" page with a login button).
+- Every route except `/callback` needs a logged-in user: a router **middleware**
+  (`requireLogin`) sends an anonymous visitor to `signinRedirect({ state: path })`. The
+  callback returns to that path only after `safeReturnPath` checks it is a path inside the
+  app (no `//host`, no `/callback`): the state must never become an open redirect.
+- `hasAdminRole` decodes the access token with `jwt-decode` **only for display**; the token's
+  signature is checked by the API on every call, never in the browser.
+- **Admin only** *(gatekeeper-ui only)*: the UI checks the access token's `roles` contains
+  `ADMIN` and otherwise shows "not an admin" with a logout button. This is only for display:
+  the API enforces it (403). Another app checks its own role names in its own `roles` claim
+  (the token's `aud` is the app's application code).
 - `/callback` route: `signinRedirectCallback()`, then back to the page the admin was on.
 - Logout: `signoutRedirect()` (revokes the refresh token first, then ends gatekeeper's
   session).
@@ -174,7 +204,7 @@ Follow *Login flow (web apps)* and *React setup* in `../gatekeeper-be/INTEGRATIO
   even with `console.debug`). Password fields are never pre-filled and are cleared after
   sending.
 - Render user data only through React's escaping; never `dangerouslySetInnerHTML`.
-- Temporary passwords: typed by the admin (12–128 characters), sent once, never shown back,
+- Temporary passwords *(gatekeeper-ui only)*: typed by the admin (12–128 characters), sent once, never shown back,
   never generated by the UI.
 - Dates from the API (`createdAt`, `updatedAt`) are UTC; show them in the browser's time zone.
 
@@ -279,6 +309,22 @@ linter enforces part of it; the rest is reviewed by hand.
   ```
 - The `api` module handles `401` (one silent renewal and a retry, then the login) and `403`
   (a renewal, so the layout shows "not an admin" if `ADMIN` is gone); pages don't.
+- **Messages after a redirect go in the URL:** an action that creates or deletes and then
+  redirects adds a query parameter the next page reads (`/users/{id}?created`,
+  `/applications/{code}?clientDeleted={clientId}`), shown in an `<output>`. No flash state.
+- **Messages that stay on the page** (a `fetcher.Form` that saved) read `fetcher.data`. A
+  fetcher with a `key` loses its data when the component that called `useFetcher` unmounts:
+  never put a `key` on that component. To reset a form after a save, key only the inner
+  `<fetcher.Form>`, and derive "saved" from the data (e.g. the saved `version` equals the
+  loaded one).
+- **List filters:** a `<search>` with a GET `<Form>`. A `<select>` (status) submits as soon as
+  it changes (`useSubmit`); text filters wait for the Search button. The default value means
+  "not filtered" and is left out of the URL (`activeFilter`: missing = active only,
+  `any` = every status), so the empty state only says "no match" when the admin chose a
+  filter. Changing a filter starts again at page 1.
+- **Save is enabled only after a change:** compare the form's current values with the loaded
+  ones (as a string key, e.g. `JSON.stringify` of the body, because revalidation gives new
+  objects); disabled while saving.
 
 ### Performance
 
@@ -327,6 +373,12 @@ linter enforces part of it; the rest is reviewed by hand.
   `Badge` (`success`, `neutral`, `warning`) whose text says the status.
 - **Icons are decorative:** `aria-hidden`, always next to text that says the same thing, never
   the only label of a control.
+- **Order of a detail page:** back link, `<h1>` (with "(inactive)" / "(closed)" written next
+  to the name), the redirect message, the details (`<dl>`), then the edit sections, then
+  related lists, and the risky actions (deactivate, close, delete) **last**, in a danger zone,
+  each behind a `ConfirmButton` (native `<dialog>`) that says what will happen.
+- **"New …" links** are shaped like the primary button (`page.actionLink`), next to the
+  heading of the list they add to; they are not shown when the API would refuse (e.g. a closed application).
 
 ### Testing
 
@@ -345,12 +397,162 @@ linter enforces part of it; the rest is reviewed by hand.
 - **Browser checks** (Playwright) for the login and logout flow and the main admin actions,
   against a locally running gatekeeper. Always Playwright's own Chromium with no profile,
   never the owner's personal browser.
+- **Test setup** (`src/test/setup.ts`): Vitest globals are off, so it calls Testing Library's
+  `cleanup()` in an `afterEach` itself, logs the user out between tests and restores mocks.
+  jsdom has `<dialog>` but not `showModal()`/`close()`: the setup adds simple versions.
+  Helpers in `src/test/` mock `fetch` by path (`api.ts`) and log a user in (`auth.ts`).
+- Playwright: credentials only from environment variables (`E2E_ADMIN_EMAIL`,
+  `E2E_ADMIN_PASSWORD`), never in files; traces off (they would record the typed password);
+  the browser starts with `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost` so
+  nothing leaves the machine. The owner runs `npm run e2e` (it needs their password).
+
+## Pitfalls we already hit
+
+Each cost time once; check for them before debugging from scratch.
+
+- **A fetcher's result disappears after saving:** a `useFetcher({ key })` in a component that
+  gets a new `key` (or unmounts) loses its `data`. Key only the inner form; keep the fetcher
+  in a stable component (see *Data loading and saving*).
+- **"Changed" state comes back after an error:** revalidation replaces the loaded objects, so
+  comparing objects by reference says "changed". Compare a string key of the values instead.
+- **A heading's accessible name is missing a space:** `<h1>{name}<span> (inactive)</span></h1>`
+  is read "Ana(inactive)" (the space inside the span is dropped). Render the space outside:
+  `{name}{' '}<span>…</span>`.
+- **A label is found twice:** a section heading with the same text as a field's label (e.g.
+  "Name") makes `getByLabelText` / `getByRole` ambiguous and confuses screen readers. Name the
+  section by what it does ("Rename").
+- **Styles leaking between pages:** a plain element selector in a CSS module (`table { … }`)
+  is global. Use classes in modules; element styles belong in `index.css`.
+- **Flaky page tests:** after a navigation, the router's location changes before React has
+  drawn the new page. Wrap DOM checks that follow a navigation in `await vi.waitFor(() => …)`
+  (or use `findBy…`). Run the suite several times after adding such tests.
+- **Tests break when a page loads one more thing:** the `fetch` mock answers only the paths
+  it knows; add the new endpoint to every test of that page. Layout tests use a path with no
+  loader (`/no-such-page`) so they don't depend on a page's data.
+- **The same text twice in the DOM:** a closed `<dialog>` still holds its text. Use
+  `getAllByText` or query inside the dialog.
+- **A Docker build that should fail passes:** in a `RUN` line, `check || (echo … && exit 1);
+  next` continues after the `;`. Chain checks with `&&`.
+- **oxlint `consistent-function-scoping`:** a function inside a component that uses nothing
+  from it must move to module level.
+
+## Deployment pattern
+
+The same for every frontend (gatekeeper-ui's files are the reference to copy):
+
+- **Static files only**, built with the settings as **build arguments** (`VITE_*`), so each
+  environment has its own build or image. The build fails if one is missing (Dockerfile
+  check), and `config.ts` also stops the app at startup with a clear error.
+- **`Dockerfile`, two stages:** `node:<LTS>-alpine` runs `npm ci` and `npm run build`; then
+  `nginxinc/nginx-unprivileged:stable-alpine` (official, non-root, port **8080**) serves
+  `dist/`. Check that both tags exist (`docker manifest inspect`) before using them.
+- **`nginx/default.conf.template`:** every path falls back to `index.html`; `index.html` is
+  `no-cache`, `assets/*` cached a year (`immutable`); security headers repeated in every
+  `location` that sets headers (nginx drops inherited `add_header` lines there): CSP
+  (`default-src 'self'`, `connect-src 'self' <gatekeeper> <the app's API>`, `img-src 'self'
+  data:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`,
+  `frame-ancestors 'none'`), `X-Content-Type-Options`, `Referrer-Policy: no-referrer`,
+  `X-Frame-Options: DENY`, `Permissions-Policy`. The URLs come from the build arguments
+  through `ENV` and nginx's template step, with `NGINX_ENVSUBST_FILTER` so nginx's own
+  `$variables` stay untouched. No inline scripts or styles in the app, so the CSP needs no
+  `'unsafe-inline'`.
+- **`.dockerignore`:** `node_modules`, `dist`, `.env*`, test output, `.git`, editor folders.
+- **`compose.yaml`:** runs the image locally on `127.0.0.1:<dev port>`, the same port as the
+  dev server, so the local client registration and CORS origin work unchanged (stop
+  `npm run dev` first). The browser calls gatekeeper on `localhost`, so no Docker network is
+  needed.
+- **HTTPS** is the job of the host or reverse proxy (TLS, HTTP → HTTPS, HSTS); the container
+  serves HTTP.
+- **Checks before the PR:** `docker build` without the arguments fails; `docker compose up
+  --build`; `curl -I` on a deep link (200, the app), on `index.html` and on an asset (cache
+  headers, CSP); the owner logs in through the container and sees no CSP errors in the
+  console; then `docker compose down --rmi local`.
+
+## Local tooling (Windows)
+
+- **Stopping the dev server** (a background `npm run dev`) leaves a `node` process holding the
+  port. After stopping it, check `Get-NetTCPConnection -LocalPort <port> -State Listen`,
+  `Stop-Process` its owner and confirm the port is free. Check the port is free before
+  starting too. Claude starts and stops the dev server for the owner's browser checks.
+- **PR descriptions:** `gh pr create --body-file <file>` (multi-line `--body` breaks the
+  arguments in PowerShell).
+- **No Python** on this machine: write helper scripts in Node (`.mjs` in the session's
+  scratchpad, never in the repository).
+- Some files in other repositories use CRLF line endings (gatekeeper-be's FEATURES.md):
+  scripted edits must keep the file's line endings.
 
 ## Finishing a feature
 
 1. `npm run lint`, `npm run test` and `npm run build` pass.
-2. Run the app (`npm run dev`) against the local gatekeeper and check the feature in the
-   browser, including the error cases (validation, 409, 422, 403). Delete any test data
-   afterwards.
+2. Run the app (`npm run dev`, after `docker compose stop`) against the local gatekeeper and
+   check the feature in the browser, including the error cases (validation, 409, 422, 403).
+   Delete any test data afterwards.
 3. Update [README.md](README.md) (*Deploy*) if the feature adds a setting or a registration.
 4. Mark the feature `[x]` in [FEATURES.md](FEATURES.md).
+5. **Update the local Docker deployment:** stop the dev server and confirm the port is free,
+   then `docker compose up -d --build`, check a deep link answers 200, and tell the owner.
+
+## Starting a new frontend project
+
+How to reproduce this setup for another of the owner's web apps (e.g. a new app's frontend
+that logs in through gatekeeper and calls its own backend). Each step is approved like any
+other change; the first feature in the new project's FEATURES.md is *Project setup*.
+
+1. **Repository and rules:** create the repository with `main`, copy this CLAUDE.md and adapt
+   the *(gatekeeper-ui only)* parts and the names (app, ports, client id, backend contract,
+   roles, folders). Start FEATURES.md with *Project setup*, *Register the app in gatekeeper
+   (local)*, *Login and logout*, *API module and errors*, *Layout and navigation*, then the
+   app's pages, *Visual style* and *README and deployment guide* (the order this project
+   used).
+2. **Versions:** check Node's active LTS and every package's npm `latest` tag and `engines`
+   (*Versions* rule). Set `engines` in `package.json`; commit `package-lock.json`; `npm ci`.
+3. **Scaffold** with Vite's `react-ts` template. Then:
+   - `vite.config.ts`: a fixed dev port with `strictPort: true` (the redirect URIs name it;
+     pick the next free one: 5173 mybudget, 5174 gatekeeper-ui), and the Vitest settings
+     (`environment: 'jsdom'`, `include: ['src/**/*.test.{ts,tsx}']`,
+     `setupFiles: ['./src/test/setup.ts']`).
+   - `tsconfig.app.json`: keep the template's `strict`, `verbatimModuleSyntax`,
+     `erasableSyntaxOnly`, `noUnusedLocals`, `noUnusedParameters`, `allowImportingTsExtensions`
+     (imports end in `.ts` / `.tsx`).
+   - `.oxlintrc.json`: plugins `eslint`, `typescript`, `unicorn`, `oxc`, `react`, `jsx-a11y`,
+     `vitest`; `correctness` error, `suspicious` warn; `react/rules-of-hooks` and
+     `react/exhaustive-deps` errors; `typescript/no-explicit-any` error. Script
+     `oxlint --deny-warnings`.
+   - `.prettierrc.json`: `{ "semi": false, "singleQuote": true, "printWidth": 110 }`;
+     `.prettierignore`: `dist`, `package-lock.json`, `*.md` (docs keep their own layout).
+   - Scripts: `dev`, `build` (`tsc -b && vite build`), `preview`, `lint`, `format`,
+     `format:check`, `test` (`vitest run`), `test:watch`, `e2e` (`playwright test`).
+   - `.gitignore`: the template's, plus `.claude/settings.local.json`, `test-results`,
+     `playwright-report`.
+4. **Settings:** `config.ts` reads the `VITE_*` settings and throws a clear error if one is
+   missing; `.env.development` (local values, committed: not secrets), `.env.test` (fake
+   values for unit tests).
+5. **Register the app in gatekeeper (local)**, as data through the admin API (this admin UI
+   can do it now: *Applications → <app> → Register a client*): the app's application (if
+   new), a public client with redirect `http://localhost:<port>/callback` and post-logout
+   `http://localhost:<port>/`, scopes `openid profile email`. Ask the owner to add
+   `http://localhost:<port>` to gatekeeper's local CORS origins (a gatekeeper-be change, in
+   that repository).
+6. **Copy the pieces that are the same in every app** from gatekeeper-ui, adapting names:
+   - Login: `src/auth/` (`userManager.ts`, `requireLogin` middleware and `/callback` in
+     `authRoutes.ts`, `useAuthUser`, logged-out page, logout button).
+   - API: `src/api/` (`api.ts`, `ApiError`, `runAction`, `types.ts`) with the app's base URL.
+   - Translations: `src/i18n/` (`t`, `errors.ts`, `formatDateTime`, `en.ts` with the app's
+     error codes).
+   - Layout: `src/layout/` (`AppLayout` with skip link, header and loading line, `ErrorPage`,
+     `NotFoundPage`, `pageTitle`, `theme.ts`, `useTheme`, `ThemeToggle`).
+   - Look: `src/index.css` (tokens, dark and light, base elements) and `src/components/`
+     (`Icon`, `Badge`, `Page.module.css`, `BackLink` + `backTo`, `ConfirmButton`,
+     `ErrorMessage`, `FieldError`, `EmptyState`, `Pagination`, `SortHeader`, `listParams`,
+     `ListPage.module.css`); `public/favicon.svg`.
+   - Tests: `src/test/` (`setup.ts`, `api.ts`, `auth.ts`), `playwright.config.ts` and the
+     login check in `e2e/`.
+   - Deployment: `Dockerfile`, `nginx/default.conf.template` (add the app's API origin to
+     `connect-src`), `.dockerignore`, `compose.yaml` (the app's port).
+   Copy with their tests, and run lint, tests and build right after.
+7. **README:** what the app is and what a user can do, how it works (login, API), stack,
+   project layout, run locally (backend, gatekeeper, the one-time registration), settings,
+   checks, browser checks, *Deploy* (registration and CORS, build, serving requirements,
+   HTTPS, Docker image, compose), troubleshooting. gatekeeper-ui's README is the model.
+8. **Every feature after that** follows *Working rules* and *Finishing a feature*, and every
+   page follows *Page standards*.
