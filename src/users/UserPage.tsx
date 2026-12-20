@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useFetcher, useLoaderData, useSearchParams } from 'react-router'
 import { BackLink } from '../components/BackLink.tsx'
+import { Badge } from '../components/Badge.tsx'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
+import { Icon } from '../components/Icon.tsx'
+import page from '../components/Page.module.css'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
@@ -13,7 +16,6 @@ import { UserEditForm } from './UserEditForm.tsx'
 import type { userAction } from './userAction.ts'
 import { whoChanged } from './names.ts'
 import type { userLoader } from './userLoader.ts'
-import styles from './UserPage.module.css'
 
 /** One user: details, name and email, access to each application, password and, last, deactivate / reactivate. */
 export function UserPage() {
@@ -42,20 +44,30 @@ export function UserPage() {
       <h1>
         {user.name}
         {!user.active && ' '}
-        {!user.active && <span className={styles.inactiveTag}>{t('user.inactiveTag')}</span>}
+        {!user.active && <span className={page.tag}>{t('user.inactiveTag')}</span>}
       </h1>
       {/* After creating the user (see newUserAction). */}
       {searchParams.has('created') && (
-        <output className={styles.saved}>{t('user.createdMessage', { name: user.name })}</output>
+        <output className={page.saved}>{t('user.createdMessage', { name: user.name })}</output>
       )}
-      <dl className={styles.details}>
+      <dl className={page.details}>
         <dt>{t('user.email')}</dt>
         <dd>{user.email}</dd>
         <dt>{t('user.status')}</dt>
-        <dd>{user.active ? t('users.active') : t('users.inactive')}</dd>
+        <dd>
+          {user.active ? (
+            <Badge tone="success">{t('users.active')}</Badge>
+          ) : (
+            <Badge tone="neutral">{t('users.inactive')}</Badge>
+          )}
+        </dd>
         <dt>{t('user.mustChangePassword')}</dt>
         <dd>
-          {user.passwordChangeRequired ? t('user.mustChangePassword.yes') : t('user.mustChangePassword.no')}
+          {user.passwordChangeRequired ? (
+            <Badge tone="warning">{t('user.mustChangePassword.yes')}</Badge>
+          ) : (
+            t('user.mustChangePassword.no')
+          )}
         </dd>
         <dt>{t('user.created')}</dt>
         <dd>
@@ -67,14 +79,15 @@ export function UserPage() {
 
       <UserEditForm user={user} />
 
-      <section aria-labelledby={`${user.id}-access`}>
+      <section aria-labelledby={`${user.id}-access`} className={page.card}>
         <h2 id={`${user.id}-access`} ref={accessHeading} tabIndex={-1}>
+          <Icon name="applications" />
           {t('access.title')}
         </h2>
         {revoke.data?.status === 'error' && <ErrorMessage error={revoke.data.error} />}
-        {revoked && <output className={styles.saved}>{t('access.revoked', { application: revoked })}</output>}
+        {revoked && <output className={page.saved}>{t('access.revoked', { application: revoked })}</output>}
         {user.access.length === 0 ? (
-          <p className={styles.hint}>{t('access.none')}</p>
+          <p className={page.hint}>{t('access.none')}</p>
         ) : (
           <table aria-labelledby={`${user.id}-access`}>
             <thead>
@@ -109,8 +122,11 @@ export function UserPage() {
       <PasswordResetForm user={user} />
 
       {/* Last: the action that takes the user's access away. */}
-      <section aria-labelledby={`${user.id}-status`}>
-        <h2 id={`${user.id}-status`}>{t('user.statusTitle')}</h2>
+      <section aria-labelledby={`${user.id}-status`} className={`${page.card} ${page.dangerZone}`}>
+        <h2 id={`${user.id}-status`}>
+          <Icon name="power" />
+          {t('user.statusTitle')}
+        </h2>
         <UserActiveForm user={user} isMe={user.id === myId} />
       </section>
     </>

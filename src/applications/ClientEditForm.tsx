@@ -5,7 +5,8 @@ import { t } from '../i18n/t.ts'
 import type { clientAction } from './clientAction.ts'
 import { clientBody, sameClientBody } from './clientForm.ts'
 import { ClientFields } from './ClientFields.tsx'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 import type { Client } from './types.ts'
 
 type ClientEditFormProps = {
@@ -31,20 +32,24 @@ export function ClientEditForm({ client }: ClientEditFormProps) {
   }
 
   return (
-    <section aria-labelledby={`${client.clientId}-edit`}>
-      <h2 id={`${client.clientId}-edit`}>{t('client.edit.title')}</h2>
-      <p className={styles.hint}>{t('client.edit.hint')}</p>
-      <fetcher.Form method="post" key={savedKey} onChange={handleChange} className={styles.stackedForm}>
+    <section aria-labelledby={`${client.clientId}-edit`} className={page.card}>
+      <h2 id={`${client.clientId}-edit`}>
+        <Icon name="edit" />
+        {t('client.edit.title')}
+      </h2>
+      <p className={page.hint}>{t('client.edit.hint')}</p>
+      <fetcher.Form method="post" key={savedKey} onChange={handleChange} className={page.stackedForm}>
         <input type="hidden" name="intent" value="save" />
         <ClientFields errors={errors} initial={client} />
         <div>
           <button type="submit" disabled={!changed || fetcher.state !== 'idle'}>
+            <Icon name="save" />
             {t('client.edit.submit')}
           </button>
         </div>
       </fetcher.Form>
       {result?.status === 'error' && <ErrorMessage error={result.error} />}
-      {result?.status === 'saved' && <output className={styles.saved}>{t('client.edit.saved')}</output>}
+      {result?.status === 'saved' && <output className={page.saved}>{t('client.edit.saved')}</output>}
     </section>
   )
 }

@@ -10,6 +10,8 @@ import { UserFilters } from './UserFilters.tsx'
 import { UserTable } from './UserTable.tsx'
 import type { usersLoader } from './usersLoader.ts'
 import styles from './UsersPage.module.css'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 
 /** The users: all of them or those waiting for access, filtered, sorted and paged by the URL. */
 export function UsersPage() {
@@ -27,7 +29,8 @@ export function UsersPage() {
       <title>{pageTitle(title)}</title>
       <div className={listStyles.titleRow}>
         <h1>{title}</h1>
-        <Link to="/users/new" state={backState(location)}>
+        <Link to="/users/new" state={backState(location)} className={page.actionLink}>
+          <Icon name="plus" />
           {t('users.new')}
         </Link>
       </div>

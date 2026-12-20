@@ -5,10 +5,11 @@ import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { FieldError } from '../components/FieldError.tsx'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
 import { ClientFields } from './ClientFields.tsx'
 import type { newClientAction } from './newClientAction.ts'
 import type { newClientLoader } from './newClientLoader.ts'
+import { Icon } from '../components/Icon.tsx'
 
 /** Registers a client of the application: its id (fixed from then on), name, URIs and scopes. */
 export function NewClientPage() {
@@ -27,9 +28,9 @@ export function NewClientPage() {
       />
       <h1>{t('newClient.titleFor', { name: application.name })}</h1>
       {/* Opened directly while closed: the API would refuse (application.inactive). */}
-      {!application.active && <p className={styles.hint}>{t('clients.closed')}</p>}
-      <Form method="post" className={styles.stackedForm}>
-        <div className={styles.field}>
+      {!application.active && <p className={page.hint}>{t('clients.closed')}</p>}
+      <Form method="post" className={page.stackedForm}>
+        <div className={page.field}>
           <label htmlFor={ids.clientId}>{t('client.clientId')}</label>
           <input
             id={ids.clientId}
@@ -41,7 +42,7 @@ export function NewClientPage() {
             aria-invalid={errors.clientId ? true : undefined}
             aria-describedby={errors.clientId ? `${ids.clientIdHint} ${ids.clientIdError}` : ids.clientIdHint}
           />
-          <p id={ids.clientIdHint} className={styles.hint}>
+          <p id={ids.clientIdHint} className={page.hint}>
             {t('newClient.clientIdHint')}
           </p>
           <FieldError id={ids.clientIdError} error={errors.clientId} />
@@ -49,6 +50,7 @@ export function NewClientPage() {
         <ClientFields errors={errors} />
         <div>
           <button type="submit" disabled={navigation.state !== 'idle'}>
+            <Icon name="plus" />
             {t('newClient.submit')}
           </button>
         </div>

@@ -6,7 +6,8 @@ import { takeTemporaryPassword } from './temporaryPassword.ts'
 import { TemporaryPasswordFields } from './TemporaryPasswordFields.tsx'
 import type { User } from './types.ts'
 import type { userAction } from './userAction.ts'
-import styles from './UserPage.module.css'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 
 type PasswordResetFormProps = {
   user: User
@@ -36,24 +37,28 @@ export function PasswordResetForm({ user }: PasswordResetFormProps) {
   }
 
   return (
-    <section aria-labelledby={`${user.id}-password`}>
-      <h2 id={`${user.id}-password`}>{t('password.title')}</h2>
-      <p id={hintId} className={styles.hint}>
+    <section aria-labelledby={`${user.id}-password`} className={page.card}>
+      <h2 id={`${user.id}-password`}>
+        <Icon name="lock" />
+        {t('password.title')}
+      </h2>
+      <p id={hintId} className={page.hint}>
         {t('password.hint')}
       </p>
-      <form onSubmit={handleSubmit} className={styles.grantForm}>
+      <form onSubmit={handleSubmit} className={page.inlineForm}>
         <TemporaryPasswordFields
           mismatch={mismatch}
           error={result?.status === 'error' ? result.error.fieldErrors.temporaryPassword : undefined}
           hintId={hintId}
         />
         <button type="submit" disabled={fetcher.state !== 'idle'}>
+          <Icon name="lock" />
           {t('password.submit')}
         </button>
       </form>
       {result?.status === 'error' && <ErrorMessage error={result.error} />}
       {result?.status === 'saved' && (
-        <output className={styles.saved}>{t('password.saved', { name: user.name })}</output>
+        <output className={page.saved}>{t('password.saved', { name: user.name })}</output>
       )}
     </section>
   )

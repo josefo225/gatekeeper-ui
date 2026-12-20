@@ -1,4 +1,5 @@
 import { useLoaderData, useSearchParams } from 'react-router'
+import { Badge } from '../components/Badge.tsx'
 import { BackLink } from '../components/BackLink.tsx'
 import { formatDateTime } from '../i18n/formatDateTime.ts'
 import { t } from '../i18n/t.ts'
@@ -7,7 +8,7 @@ import { whoChanged } from '../users/names.ts'
 import { ApplicationActiveForm } from './ApplicationActiveForm.tsx'
 import { ApplicationClients } from './ApplicationClients.tsx'
 import type { applicationLoader } from './applicationLoader.ts'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
 import { ApplicationRenameForm } from './ApplicationRenameForm.tsx'
 
 /** One application: details, rename, its clients and, last, close / reopen. */
@@ -23,23 +24,27 @@ export function ApplicationPage() {
       <h1>
         {application.name}
         {!application.active && ' '}
-        {!application.active && <span className={styles.closedTag}>{t('application.closedTag')}</span>}
+        {!application.active && <span className={page.tag}>{t('application.closedTag')}</span>}
       </h1>
       {/* After creating the application (see newApplicationAction). */}
       {searchParams.has('created') && (
-        <output className={styles.saved}>
-          {t('application.createdMessage', { name: application.name })}
-        </output>
+        <output className={page.saved}>{t('application.createdMessage', { name: application.name })}</output>
       )}
       {/* After deleting a client (see clientAction). */}
       {deletedClient && (
-        <output className={styles.saved}>{t('client.deletedMessage', { clientId: deletedClient })}</output>
+        <output className={page.saved}>{t('client.deletedMessage', { clientId: deletedClient })}</output>
       )}
-      <dl className={styles.details}>
+      <dl className={page.details}>
         <dt>{t('application.code')}</dt>
         <dd>{application.code}</dd>
         <dt>{t('application.status')}</dt>
-        <dd>{application.active ? t('applications.open') : t('applications.closed')}</dd>
+        <dd>
+          {application.active ? (
+            <Badge tone="success">{t('applications.open')}</Badge>
+          ) : (
+            <Badge tone="neutral">{t('applications.closed')}</Badge>
+          )}
+        </dd>
         <dt>{t('application.created')}</dt>
         <dd>
           <time dateTime={application.createdAt}>{formatDateTime(application.createdAt)}</time>

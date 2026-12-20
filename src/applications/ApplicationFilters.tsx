@@ -2,6 +2,7 @@ import { Form, Link, useSearchParams, useSubmit } from 'react-router'
 import { activeFilter } from '../components/listParams.ts'
 import styles from '../components/ListPage.module.css'
 import { t } from '../i18n/t.ts'
+import { Icon } from '../components/Icon.tsx'
 
 /** Filters as a GET form: searching puts them in the URL and starts again at the first page. */
 export function ApplicationFilters() {
@@ -32,7 +33,10 @@ export function ApplicationFilters() {
             <option value="any">{t('applications.filter.any')}</option>
           </select>
         </label>
-        <button type="submit">{t('applications.search')}</button>
+        <button type="submit">
+          <Icon name="search" />
+          {t('applications.search')}
+        </button>
         <Link to="/applications">{t('applications.clear')}</Link>
       </Form>
     </search>

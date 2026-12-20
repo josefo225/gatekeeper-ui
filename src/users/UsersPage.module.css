@@ -1,14 +1,25 @@
+/* "All users" / "Waiting for access": two tabs. */
 .views {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
-/* The current view: marked by more than color (aria-current and bold). */
-.views a[aria-current='page'] {
-  font-weight: 600;
-  color: #1f2328;
+.views a {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   text-decoration: none;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+
+/* The current view: marked by more than color (aria-current, bold and a filled pill). */
+.views a[aria-current='page'] {
+  font-weight: 700;
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .grants {

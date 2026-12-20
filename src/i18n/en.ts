@@ -8,6 +8,8 @@ export const en = {
   'nav.users': 'Users',
   'nav.applications': 'Applications',
   'nav.waiting': 'Waiting for access ({count})',
+  'theme.light': 'Light theme',
+  'theme.dark': 'Dark theme',
 
   'users.title': 'Users',
   'users.waiting.title': 'Waiting for access',

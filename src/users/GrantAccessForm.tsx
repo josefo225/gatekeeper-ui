@@ -7,6 +7,8 @@ import { t } from '../i18n/t.ts'
 import { RolesField } from './RolesField.tsx'
 import { rolesFieldError } from './roles.ts'
 import type { userAction } from './userAction.ts'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 import styles from './UserPage.module.css'
 
 type GrantAccessFormProps = {
@@ -30,15 +32,18 @@ export function GrantAccessForm({ userId, applications }: GrantAccessFormProps) 
   }
 
   return (
-    <section aria-labelledby={`${userId}-grant`}>
-      <h2 id={`${userId}-grant`}>{t('access.grant.title')}</h2>
+    <section aria-labelledby={`${userId}-grant`} className={page.card}>
+      <h2 id={`${userId}-grant`}>
+        <Icon name="plus" />
+        {t('access.grant.title')}
+      </h2>
       {applications.length === 0 ? (
-        <p className={styles.hint}>{t('access.grant.none')}</p>
+        <p className={page.hint}>{t('access.grant.none')}</p>
       ) : (
         // A new list of applications (after a grant) starts with an empty form.
-        <fetcher.Form method="post" key={applications.length} className={styles.grantForm}>
+        <fetcher.Form method="post" key={applications.length} className={page.inlineForm}>
           <input type="hidden" name="intent" value="grant" />
-          <div className={styles.field}>
+          <div className={page.field}>
             <label htmlFor={ids.application}>{t('access.grant.application')}</label>
             <select
               id={ids.application}
@@ -59,7 +64,7 @@ export function GrantAccessForm({ userId, applications }: GrantAccessFormProps) 
             </select>
             <FieldError id={ids.applicationError} error={applicationError} />
           </div>
-          <div className={styles.field}>
+          <div className={page.field}>
             <label htmlFor={ids.roles}>{t('access.grant.roles')}</label>
             <div className={styles.rolesForm}>
               <RolesField
@@ -74,13 +79,14 @@ export function GrantAccessForm({ userId, applications }: GrantAccessFormProps) 
             <FieldError id={ids.rolesError} error={rolesError} />
           </div>
           <button type="submit" disabled={fetcher.state !== 'idle'}>
+            <Icon name="plus" />
             {t('access.grant.submit')}
           </button>
         </fetcher.Form>
       )}
       {result?.status === 'error' && <ErrorMessage error={result.error} />}
       {result?.status === 'saved' && typeof result.data === 'object' && 'application' in result.data && (
-        <output className={styles.saved}>
+        <output className={page.saved}>
           {t('access.granted', { application: result.data.application.name })}
         </output>
       )}

@@ -9,6 +9,7 @@ import { RolesField } from './RolesField.tsx'
 import { rolesFieldError } from './roles.ts'
 import type { Grant } from './types.ts'
 import type { userAction } from './userAction.ts'
+import page from '../components/Page.module.css'
 import styles from './UserPage.module.css'
 
 type GrantRowProps = {
@@ -66,7 +67,7 @@ export function GrantRow({ grant, userName, updatedBy, onRevoke, revoking }: Gra
         </div>
         <FieldError id={errorId} error={rolesError} />
         {result?.status === 'error' && <ErrorMessage error={result.error} />}
-        {result?.status === 'saved' && <output className={styles.saved}>{t('access.roles.saved')}</output>}
+        {result?.status === 'saved' && <output className={page.saved}>{t('access.roles.saved')}</output>}
       </td>
       <td>
         <time dateTime={grant.createdAt}>{formatDateTime(grant.createdAt)}</time>
@@ -75,6 +76,7 @@ export function GrantRow({ grant, userName, updatedBy, onRevoke, revoking }: Gra
       <td>
         <ConfirmButton
           label={t('access.revoke')}
+          icon="trash"
           title={t('access.revoke.title', { application: name })}
           message={t('access.revoke.text', { name: userName, application: name })}
           confirmLabel={t('access.revoke')}

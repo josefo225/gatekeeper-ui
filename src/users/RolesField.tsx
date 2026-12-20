@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { t } from '../i18n/t.ts'
 import styles from './RolesField.module.css'
+import { Icon } from '../components/Icon.tsx'
 
 /** The API's limits: 1–20 roles, each 1–50 characters (it checks them too). */
 const MAX_ROLES = 20
@@ -92,6 +93,7 @@ export function RolesField({
         aria-describedby={describedBy}
       />
       <button type="button" aria-label={editLabel} onClick={openDialog} disabled={disabled}>
+        <Icon name="edit" />
         {t('roles.edit')}
       </button>
       <dialog ref={dialogRef} aria-labelledby={titleId} className={styles.dialog}>

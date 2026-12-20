@@ -83,7 +83,13 @@ UI is web only):
 - **API calls:** the browser's `fetch` through one small API module (see *API calls*). No
   axios, no data-fetching or state library unless a feature proves it necessary.
 - **Styling:** plain CSS (one global file plus CSS modules where a component needs its own).
-  No component library for now.
+  No component library for now. Colors, spacing and radii are **design tokens** (CSS variables)
+  in `src/index.css`; modules use the tokens, never raw colors. Dark theme is the default, a
+  light theme is set by `data-theme="light"` on `<html>` (`src/layout/theme.ts`, the choice kept
+  in `localStorage`). Purple is the main color.
+- **Icons:** our own, drawn in `src/components/Icon.tsx` (24px grid, thick round strokes with a
+  soft duotone fill). Add a new one there in the same style. If drawing them stops being enough,
+  the fallback is `lucide-react` (ask first).
 - **Tests:** Vitest + jsdom + React Testing Library (+ `user-event`, `jest-dom`) for unit
   tests; Playwright (its own Chromium, see *Testing*) for the login flow in a real browser.
 - **Lint:** oxlint (the linter Vite's template ships; much faster than ESLint, same rules) with
@@ -310,6 +316,12 @@ linter enforces part of it; the rest is reviewed by hand.
   opened directly goes to the list's plain address.
 - **Every page names the browser tab** with React's `<title>` and `pageTitle(...)`: the page,
   then the sections above it ("Ana · Users · gatekeeper admin").
+- **Shared page styles** live in `src/components/Page.module.css`: each section of a detail
+  page is a `card` with an icon in its `<h2>`; sections with destructive or risky actions
+  (deactivate, close, delete) add `dangerZone` and go last. Statuses are a
+  `Badge` (`success`, `neutral`, `warning`) whose text says the status.
+- **Icons are decorative:** `aria-hidden`, always next to text that says the same thing, never
+  the only label of a control.
 
 ### Testing
 

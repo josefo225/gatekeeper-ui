@@ -8,6 +8,8 @@ import { pageTitle } from '../layout/pageTitle.ts'
 import { ApplicationFilters } from './ApplicationFilters.tsx'
 import type { applicationsLoader } from './applicationsLoader.ts'
 import { ApplicationTable } from './ApplicationTable.tsx'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 
 /** The applications, filtered, sorted and paged by the URL. */
 export function ApplicationsPage() {
@@ -21,7 +23,8 @@ export function ApplicationsPage() {
       <title>{pageTitle(title)}</title>
       <div className={listStyles.titleRow}>
         <h1>{title}</h1>
-        <Link to="/applications/new" state={backState(location)}>
+        <Link to="/applications/new" state={backState(location)} className={page.actionLink}>
+          <Icon name="plus" />
           {t('applications.new')}
         </Link>
       </div>

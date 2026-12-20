@@ -4,7 +4,9 @@ import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { t } from '../i18n/t.ts'
 import type { User } from './types.ts'
 import type { userAction } from './userAction.ts'
+import page from '../components/Page.module.css'
 import styles from './UserPage.module.css'
+import { Icon } from '../components/Icon.tsx'
 
 type UserActiveFormProps = {
   user: User
@@ -23,6 +25,7 @@ export function UserActiveForm({ user, isMe }: UserActiveFormProps) {
       {user.active ? (
         <ConfirmButton
           label={t('user.deactivate')}
+          icon="power"
           title={t('user.deactivate.title', { name: user.name })}
           message={t('user.deactivate.text', { name: user.name })}
           confirmLabel={t('user.deactivate')}
@@ -40,14 +43,15 @@ export function UserActiveForm({ user, isMe }: UserActiveFormProps) {
           <input type="hidden" name="active" value="true" />
           <input type="hidden" name="version" value={user.version} />
           <button type="submit" disabled={busy}>
+            <Icon name="power" />
             {t('user.reactivate')}
           </button>
         </fetcher.Form>
       )}
-      {isMe && user.active && <p className={styles.hint}>{t('user.deactivate.self')}</p>}
+      {isMe && user.active && <p className={page.hint}>{t('user.deactivate.self')}</p>}
       {result?.status === 'error' && <ErrorMessage error={result.error} />}
       {result?.status === 'saved' && (
-        <output className={styles.saved}>
+        <output className={page.saved}>
           {user.active ? t('user.saved.active') : t('user.saved.inactive')}
         </output>
       )}

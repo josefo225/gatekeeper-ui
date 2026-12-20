@@ -6,8 +6,9 @@ import { FieldError } from '../components/FieldError.tsx'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
 import { ApplicationNameField } from './ApplicationNameField.tsx'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
 import type { newApplicationAction } from './newApplicationAction.ts'
+import { Icon } from '../components/Icon.tsx'
 
 /** Creates an application: its code (fixed from then on) and name. */
 export function NewApplicationPage() {
@@ -21,8 +22,8 @@ export function NewApplicationPage() {
       <title>{pageTitle(t('newApplication.title'), t('applications.title'))}</title>
       <BackLink to="/applications" label={t('applications.back')} />
       <h1>{t('newApplication.title')}</h1>
-      <Form method="post" className={styles.stackedForm}>
-        <div className={styles.field}>
+      <Form method="post" className={page.stackedForm}>
+        <div className={page.field}>
           <label htmlFor={ids.code}>{t('application.code')}</label>
           <input
             id={ids.code}
@@ -34,7 +35,7 @@ export function NewApplicationPage() {
             aria-invalid={errors.code ? true : undefined}
             aria-describedby={errors.code ? `${ids.codeHint} ${ids.codeError}` : ids.codeHint}
           />
-          <p id={ids.codeHint} className={styles.hint}>
+          <p id={ids.codeHint} className={page.hint}>
             {t('newApplication.codeHint')}
           </p>
           <FieldError id={ids.codeError} error={errors.code} />
@@ -42,6 +43,7 @@ export function NewApplicationPage() {
         <ApplicationNameField error={errors.name} />
         <div>
           <button type="submit" disabled={navigation.state !== 'idle'}>
+            <Icon name="plus" />
             {t('newApplication.submit')}
           </button>
         </div>

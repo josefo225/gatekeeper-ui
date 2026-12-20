@@ -4,7 +4,8 @@ import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { t } from '../i18n/t.ts'
 import type { applicationAction } from './applicationAction.ts'
 import { ApplicationNameField } from './ApplicationNameField.tsx'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
+import { Icon } from '../components/Icon.tsx'
 import type { Application } from './types.ts'
 
 type ApplicationRenameFormProps = {
@@ -27,14 +28,17 @@ export function ApplicationRenameForm({ application }: ApplicationRenameFormProp
   }
 
   return (
-    <section aria-labelledby={`${application.code}-rename`}>
-      <h2 id={`${application.code}-rename`}>{t('application.rename.title')}</h2>
+    <section aria-labelledby={`${application.code}-rename`} className={page.card}>
+      <h2 id={`${application.code}-rename`}>
+        <Icon name="edit" />
+        {t('application.rename.title')}
+      </h2>
       {/* A new version (saved here or elsewhere) shows the name as it is now. */}
       <fetcher.Form
         method="post"
         key={application.version}
         onChange={handleChange}
-        className={styles.inlineForm}
+        className={page.inlineForm}
       >
         <input type="hidden" name="intent" value="rename" />
         <input type="hidden" name="version" value={application.version} />
@@ -43,13 +47,12 @@ export function ApplicationRenameForm({ application }: ApplicationRenameFormProp
           initialName={application.name}
         />
         <button type="submit" disabled={!changed || fetcher.state !== 'idle'}>
+          <Icon name="save" />
           {t('application.rename.submit')}
         </button>
       </fetcher.Form>
       {result?.status === 'error' && <ErrorMessage error={result.error} />}
-      {result?.status === 'saved' && (
-        <output className={styles.saved}>{t('application.rename.saved')}</output>
-      )}
+      {result?.status === 'saved' && <output className={page.saved}>{t('application.rename.saved')}</output>}
     </section>
   )
 }

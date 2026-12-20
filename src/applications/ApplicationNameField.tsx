@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { ApiFieldError } from '../api/ApiError.ts'
 import { FieldError } from '../components/FieldError.tsx'
 import { t } from '../i18n/t.ts'
-import styles from './ApplicationPage.module.css'
+import page from '../components/Page.module.css'
 
 type ApplicationNameFieldProps = {
   error: ApiFieldError | undefined
@@ -14,7 +14,7 @@ type ApplicationNameFieldProps = {
 export function ApplicationNameField({ error, initialName }: ApplicationNameFieldProps) {
   const ids = { input: useId(), error: useId() }
   return (
-    <div className={styles.field}>
+    <div className={page.field}>
       <label htmlFor={ids.input}>{t('application.name')}</label>
       <input
         id={ids.input}
