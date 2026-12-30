@@ -1,13 +1,15 @@
 # gatekeeper-ui
 
+[![Tests](https://github.com/josefo225/gatekeeper-ui/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/josefo225/gatekeeper-ui/actions/workflows/tests.yml)
+
 The admin web app for **gatekeeper**, the identity service shared by all the owner's apps
-([gatekeeper-be](../gatekeeper-be)). gatekeeper keeps the users, their passwords and their
+([gatekeeper-be](https://github.com/josefo225/gatekeeper)). gatekeeper keeps the users, their passwords and their
 access to each app; this UI is where an admin manages all of it from the browser, instead of
 calling the admin API from Postman.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
 - [CLAUDE.md](CLAUDE.md): the project's decisions, working rules and React best practices.
-- [gatekeeper-be/INTEGRATION.md](../gatekeeper-be/INTEGRATION.md): the API and login contract
+- [gatekeeper-be/INTEGRATION.md](https://github.com/josefo225/gatekeeper/blob/main/INTEGRATION.md): the API and login contract
   this app follows (endpoints, shapes, error codes).
 
 ## What an admin can do
@@ -107,6 +109,7 @@ A component, its CSS module and its test live side by side.
 on `http://localhost:8081`. Without a JDK, gatekeeper-be's Docker Compose runs it:
 
 ```bash
+git clone https://github.com/josefo225/gatekeeper.git ../gatekeeper-be   # once
 cd ../gatekeeper-be && docker compose up -d --build   # PostgreSQL and gatekeeper
 ```
 
@@ -160,6 +163,10 @@ npm run build          # type check and production build into dist/
 
 Unit tests render pages in a memory router with their real loaders and actions, and mock only
 `fetch`: no real gatekeeper is called.
+
+GitHub runs these four checks on every pull request and on every change in `main`
+([tests.yml](.github/workflows/tests.yml)). The browser checks below are not included: they need
+gatekeeper running.
 
 ### Browser checks (Playwright)
 

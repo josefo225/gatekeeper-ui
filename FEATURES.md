@@ -109,33 +109,21 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
 Not needed for the goal; done after the admin UI is live, in any order the owner chooses.
 Several need a gatekeeper-be feature first.
 
-- [ ] **Automatic tests on GitHub and repository page** (started, then paused by the owner on
-      2026-12-29): GitHub runs the tests on every pull request and on every change in `main`,
-      and the repository's page says what the project is, because it is part of the owner's
-      portfolio.
-      - **Done so far:** `.github/workflows/tests.yml` was written on 2026-12-29. It has never
-        run on GitHub. It runs `npm ci`, lint, format check, unit tests and build. The
-        Playwright checks in `e2e/` are not included: they need gatekeeper and its data running.
-      - **Result:** In two clean Linux containers with 4 processors, one run passed (201 tests)
-        and the other failed in one test.
-      - **Fix first the test that fails at random:** `src/users/UserPage.test.tsx`, "revokes
-        after asking, then moves the focus to the access section". Its last line checks
-        `toHaveFocus()` without waiting, but `UserPage` moves the focus in a `useEffect`, a
-        moment after the message appears. Wrap that check in `await vi.waitFor(() => …)`. The
-        change was tried only in a temporary copy, and the focus check did not fail there. See
-        also *Intermittent Vitest suite error*: it can appear right after an install, and GitHub
-        installs every time.
-      - **To continue:** use a new branch from an updated `main`, check the latest versions of
-        the `actions/…` in the file, open the PR and check that the tests pass there. Then mark
-        this feature `[x]`.
-      - **GitHub page:** the repository `gatekeeper-ui` has no description or topics. Proposed
-        ones, not approved or published yet. Description: "Admin web app for gatekeeper: manage
-        users, applications and access. React, TypeScript and plain CSS, with no component
-        library." Topics: react, typescript, vite, react-router, openid-connect,
-        admin-dashboard, accessibility, vitest, playwright.
+- [ ] **Automatic tests on GitHub and repository page:** GitHub runs lint, format check, unit
+      tests and build on every pull request and on every change in `main`
+      (`.github/workflows/tests.yml`), and the repository's page says what the project is
+      (description, topics, README badge), because it is part of the owner's portfolio.
+      - The Playwright checks in `e2e/` are not included: they need gatekeeper and its data
+        running.
+      - No automatic retries: they would hide real problems. If *Intermittent Vitest suite
+        error* happens on GitHub, record it there and run the checks again by hand.
+      - **Left to do:** check that the tests pass on the pull request, then make them required to
+        merge into `main`.
       - **Costs:** free while the repository is public and uses the standard machine
         (`ubuntu-latest`). The larger machines are always paid. Don't save files from the tests,
         because the storage can cost money.
+- [ ] **Screenshots in the README:** one or two images of the app, with made-up user data (needs
+      gatekeeper running and the owner's login).
 - [ ] **My account:** the admin's own name and password (needs gatekeeper-be's "Me"
       endpoints).
 - [ ] **Audit log view:** who granted, revoked, deactivated, when (needs gatekeeper-be's "Audit
