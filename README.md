@@ -26,6 +26,12 @@ calling the admin API from Postman.
 - **Clients:** the OAuth2 clients of each application (the web or mobile apps that log in
   through gatekeeper): register, edit (name, redirect URIs, scopes) and delete.
 
+![Users page: the users, their applications and roles](docs/users.png)
+
+![A user's access: the roles in each application](docs/user-access.png)
+
+The people in these screenshots are invented.
+
 It never shows a login form and never handles an admin's own password: those pages are
 gatekeeper's.
 
