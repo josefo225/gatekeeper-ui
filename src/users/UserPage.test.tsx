@@ -332,7 +332,7 @@ describe('UserPage', () => {
       { method: 'DELETE', path: '/api/v1/users/u-ana/access/mybudget', body: undefined },
     ])
     expect(screen.getByText('This user has no access to any application yet.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Access' })).toHaveFocus()
+    await vi.waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Access' })).toHaveFocus())
   })
 
   it('shows access.lastAdmin when revoking the last admin', async () => {
