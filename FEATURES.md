@@ -122,8 +122,8 @@ Several need a gatekeeper-be feature first.
       - **Costs:** free while the repository is public and uses the standard machine
         (`ubuntu-latest`). The larger machines are always paid. Don't save files from the tests,
         because the storage can cost money.
-- [ ] **Screenshots in the README:** one or two images of the app, with made-up user data (needs
-      gatekeeper running and the owner's login).
+- [x] **Screenshots in the README:** the users list and one user's access (`docs/*.png`), with
+      invented people, taken from a temporary gatekeeper with its own empty database.
 - [ ] **My account:** the admin's own name and password (needs gatekeeper-be's "Me"
       endpoints).
 - [ ] **Audit log view:** who granted, revoked, deactivated, when (needs gatekeeper-be's "Audit
