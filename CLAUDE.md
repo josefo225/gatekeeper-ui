@@ -34,11 +34,22 @@ port, client id, backend contract, roles and pages).
 
 ## Working rules
 
+- **Exceptions to the rules.** When Claude considers it necessary, it can propose an exception to
+  any rule in this file, but it always asks the user first, explains why, and waits for the
+  answer. No rule can be skipped with only a warning.
+- **Only this repository.** Never work in another repository or project than the one the session
+  has open: no file changes, no branches, no git. Reading the others and running them locally is
+  fine. The only place outside to write in is the workspace guide (next rule).
+- **Important decisions are stored in the workspace guide.** When a decision matters for the
+  future, add one line to `../../claude/decisions.md` (date, project, decision, why), and keep
+  the detail here.
 - **Approval before any file change.** Before creating or modifying any file, describe what
   will be done. For several changes, give a numbered task list. Implement only after the user
   approves it. Unrelated or additional changes found along the way need a new approval.
-- **Plan tools upfront.** If a feature needs a helper tool (a package to install, browser
-  automation, a script), propose it in the plan, not in the middle of the work.
+- **Libraries and tools go in the plan.** While planning a feature, look for libraries, packages
+  or tools that can help, and propose the useful ones in the plan (what for, and why it is better
+  than doing without it). Never propose or add one during the execution: if one turns out to be
+  needed, stop and go back to the plan with the user.
 - **One branch per feature.** Never work on `main`. Before starting a new feature, check
   whether `main` has changes to pull from `origin`; if it does, ask the user before pulling.
   Then suggest a branch name (`feature/NNN-short-name`, numbered in sequence) and ask the
@@ -49,16 +60,14 @@ port, client id, backend contract, roles and pages).
   - Push only what the user has committed; if there are uncommitted changes, warn before pushing.
   - Never force-push and never push to `main`; only feature branches.
   - Create PRs against `main` with a summary and test plan. Never merge them.
+  - When the work of the plan is complete, suggest a short commit message.
 - **The backend's contract is `../gatekeeper-be/INTEGRATION.md`.** Read it before a feature
   that calls the API (endpoints, shapes, error codes, rules). This repository never changes
   the backend. If the UI needs something the API doesn't offer (an endpoint, a field, a
   setting), stop and tell the owner: it becomes a gatekeeper-be feature first.
-- **Backend work happens in the backend's repository.** When the owner asks for a change in
-  the backend (like the *Pages style* of gatekeeper's login pages), do it in that repository,
-  following **its** CLAUDE.md: its own branch from its `main`, its FEATURES.md, its checks and
-  its PR. Never put backend files on this repository's branch. Read its rules first: they
-  differ (e.g. gatekeeper-be uses tabs and CRLF files, and rebuilds its Docker container
-  when a PR is asked for).
+- **Backend work happens in a session opened in the backend's repository**, following **its**
+  CLAUDE.md, never from here. When the UI needs a backend change, describe it for the owner (the
+  endpoint, fields, rules and errors), so they can take it to that session.
 - **Registrations are data, not configuration.** The admin UI's client, applications, users
   and grants are created through gatekeeper's admin API (from Postman until this UI can do it),
   never by editing gatekeeper's config or SQL, and never with per-item scripts.
@@ -476,8 +485,8 @@ The same for every frontend (gatekeeper-ui's files are the reference to copy):
   starting too. Claude starts and stops the dev server for the owner's browser checks.
 - **PR descriptions:** `gh pr create --body-file <file>` (multi-line `--body` breaks the
   arguments in PowerShell).
-- **No Python** on this machine: write helper scripts in Node (`.mjs` in the session's
-  scratchpad, never in the repository).
+- **No Python** on this machine: write helper scripts in Node (`.mjs` in
+  `C:\Users\josef\Downloads\claude\`, never in the repository).
 - Some files in other repositories use CRLF line endings (gatekeeper-be's FEATURES.md):
   scripted edits must keep the file's line endings.
 
@@ -532,7 +541,7 @@ other change; the first feature in the new project's FEATURES.md is *Project set
    new), a public client with redirect `http://localhost:<port>/callback` and post-logout
    `http://localhost:<port>/`, scopes `openid profile email`. Ask the owner to add
    `http://localhost:<port>` to gatekeeper's local CORS origins (a gatekeeper-be change, in
-   that repository).
+   a session opened in that repository).
 6. **Copy the pieces that are the same in every app** from gatekeeper-ui, adapting names:
    - Login: `src/auth/` (`userManager.ts`, `requireLogin` middleware and `/callback` in
      `authRoutes.ts`, `useAuthUser`, logged-out page, logout button).
