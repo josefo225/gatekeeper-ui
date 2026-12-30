@@ -109,7 +109,7 @@ The goal: an admin logs in through gatekeeper and does everything the admin API 
 Not needed for the goal; done after the admin UI is live, in any order the owner chooses.
 Several need a gatekeeper-be feature first.
 
-- [ ] **Automatic tests on GitHub and repository page:** GitHub runs lint, format check, unit
+- [x] **Automatic tests on GitHub and repository page:** GitHub runs lint, format check, unit
       tests and build on every pull request and on every change in `main`
       (`.github/workflows/tests.yml`), and the repository's page says what the project is
       (description, topics, README badge), because it is part of the owner's portfolio.
@@ -117,8 +117,8 @@ Several need a gatekeeper-be feature first.
         running.
       - No automatic retries: they would hide real problems. If *Intermittent Vitest suite
         error* happens on GitHub, record it there and run the checks again by hand.
-      - **Left to do:** check that the tests pass on the pull request, then make them required to
-        merge into `main`.
+      - The `test` check is required on `main`, also for the owner: GitHub refuses a merge or a
+        direct push that hasn't passed it.
       - **Costs:** free while the repository is public and uses the standard machine
         (`ubuntu-latest`). The larger machines are always paid. Don't save files from the tests,
         because the storage can cost money.
